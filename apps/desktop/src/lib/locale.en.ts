@@ -1,4 +1,4 @@
-const files = import.meta.glob<Record<string, string>>("../../../../locales/en/*.json", {
+const files = import.meta.glob<Record<string, string>>(["../../../../locales/en/*.json", "!**/cli.json"], {
   eager: true,
   import: "default",
 });

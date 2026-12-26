@@ -12,10 +12,10 @@ macro_rules! locale {
     };
 }
 
-const EN: [(&str, &str); 11] =
-    locale!("en": "common", "ui", "image", "media", "pdf", "files", "text", "system", "catalog", "guides", "screens");
-const PT: [(&str, &str); 11] =
-    locale!("pt-BR": "common", "ui", "image", "media", "pdf", "files", "text", "system", "catalog", "guides", "screens");
+const EN: [(&str, &str); 12] =
+    locale!("en": "common", "ui", "image", "media", "pdf", "files", "text", "system", "catalog", "guides", "screens", "cli");
+const PT: [(&str, &str); 12] =
+    locale!("pt-BR": "common", "ui", "image", "media", "pdf", "files", "text", "system", "catalog", "guides", "screens", "cli");
 
 fn merge(files: &[(&str, &str)]) -> Dict {
     let mut all = Dict::new();

@@ -1,0 +1,21 @@
+{
+  "cli.accepts": "Accepts",
+  "cli.any_text": "text (argument, --file or standard input)",
+  "cli.app_only": "This tool needs the xnzTools window; it has no command-line form.",
+  "cli.ask_text": "Reading standard input. Finish with Ctrl+Z and Enter, or pass the text as an argument.",
+  "cli.bad_param": "Write options as name=value: {given}",
+  "cli.cancelled": "Cancelled",
+  "cli.default": "default {value}",
+  "cli.done": "{done} done, {failed} failed, {skipped} skipped",
+  "cli.example": "Example",
+  "cli.kept": "original kept",
+  "cli.needs_ffmpeg": "Needs FFmpeg",
+  "cli.no_env": "The environment variable {name} is not set.",
+  "cli.no_tool": "No tool named {name}.",
+  "cli.no_workflow": "No workflow named {name}.",
+  "cli.nothing": "No file this tool can use was found.",
+  "cli.options": "Options",
+  "cli.similar": "Did you mean: {names}?",
+  "cli.template": "template",
+  "cli.uses_network": "Uses the internet"
+}

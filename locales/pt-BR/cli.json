@@ -1,0 +1,21 @@
+{
+  "cli.accepts": "Aceita",
+  "cli.any_text": "texto (argumento, --file ou entrada padrão)",
+  "cli.app_only": "Esta ferramenta precisa da janela do xnzTools; não há forma de usá-la pela linha de comando.",
+  "cli.ask_text": "Lendo a entrada padrão. Termine com Ctrl+Z e Enter, ou passe o texto como argumento.",
+  "cli.bad_param": "Escreva as opções como nome=valor: {given}",
+  "cli.cancelled": "Cancelado",
+  "cli.default": "padrão {value}",
+  "cli.done": "{done} prontos, {failed} com erro, {skipped} ignorados",
+  "cli.example": "Exemplo",
+  "cli.kept": "original mantido",
+  "cli.needs_ffmpeg": "Precisa do FFmpeg",
+  "cli.no_env": "A variável de ambiente {name} não está definida.",
+  "cli.no_tool": "Nenhuma ferramenta se chama {name}.",
+  "cli.no_workflow": "Nenhum fluxo se chama {name}.",
+  "cli.nothing": "Nenhum arquivo que esta ferramenta aceite foi encontrado.",
+  "cli.options": "Opções",
+  "cli.similar": "Você quis dizer: {names}?",
+  "cli.template": "modelo",
+  "cli.uses_network": "Usa a internet"
+}

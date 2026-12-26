@@ -1,0 +1,160 @@
+//! Describes tools from their declarations: `xnz info` and the generated `docs/catalogo.md`.
+
+use serde_json::{Value, json};
+use std::fmt::Write;
+use xnz_core::*;
+use xnz_engine::i18n::Lang;
+
+fn t(lang: Lang, key: &str) -> &'static str {
+    lang.get(key).unwrap_or_default()
+}
+
+fn kinds(spec: &ToolSpec, lang: Lang) -> String {
+    match spec.surface {
+        Surface::Text => t(lang, "cli.any_text").into(),
+        _ => {
+            let names: Vec<_> =
+                spec.accepts.iter().map(|k| t(lang, &format!("kind.{}", json!(k).as_str().unwrap_or_default()))).collect();
+            names.join(", ")
+        }
+    }
+}
+
+/// What may be written after `name=`.
+fn values(p: &Param) -> String {
+    let with_unit = |s: String, u: Option<&str>| u.map_or(s.clone(), |u| format!("{s} {u}"));
+    match &p.kind {
+        ParamKind::Bool => "true | false".into(),
+        ParamKind::Int { min, max, unit } => with_unit(format!("{min}..{max}"), *unit),
+        ParamKind::Float { min, max, unit, .. } => with_unit(format!("{min}..{max}"), *unit),
+        ParamKind::Text { .. } => "…".into(),
+        ParamKind::Select { options } => options.join(" | "),
+        ParamKind::Color => "#rrggbb".into(),
+        ParamKind::Size => "500kb, 10MB".into(),
+        ParamKind::File { .. } => "C:\\...".into(),
+        ParamKind::Time => "90, 1:30, 0:01:30.5".into(),
+        ParamKind::Pages => "1-3, 7, 10-".into(),
+        ParamKind::Password => "…, env:NAME".into(),
+    }
+}
+
+fn default(p: &Param) -> Option<String> {
+    match &p.default {
+        Value::Null => None,
+        Value::String(s) if s.is_empty() => None,
+        Value::Number(n) if matches!(p.kind, ParamKind::Size) => Some(format!("{}kb", n.as_u64()? / 1000)),
+        Value::String(s) => Some(s.replace('\n', "\\n")),
+        v => Some(v.to_string()),
+    }
+}
+
+/// The subcommand that runs this tool; `None` for tools that only exist as a screen.
+fn command(def: &ToolDef) -> Option<&'static str> {
+    match def.runner {
+        Runner::Text(_) => Some("text"),
+        Runner::Each(_) | Runner::Collect(_) => Some("run"),
+        Runner::Ui => None,
+    }
+}
+
+/// One tool, for the terminal.
+pub fn card(def: &ToolDef, lang: Lang) -> String {
+    let spec = &def.spec;
+    let id = spec.id;
+    let mut o = format!("{} ({id})\n{}\n", t(lang, &format!("{id}.name")), t(lang, &format!("{id}.desc")));
+    if !spec.accepts.is_empty() || spec.surface == Surface::Text && spec.takes_input {
+        let _ = write!(o, "\n{}: {}\n", t(lang, "cli.accepts"), kinds(spec, lang));
+    }
+    if spec.requires.contains(&Component::Ffmpeg) {
+        let _ = writeln!(o, "{}", t(lang, "cli.needs_ffmpeg"));
+    }
+    if spec.network {
+        let _ = writeln!(o, "{}", t(lang, "cli.uses_network"));
+    }
+    let Some(sub) = command(def) else {
+        let _ = writeln!(o, "\n{}", t(lang, "cli.app_only"));
+        return o;
+    };
+    if !spec.params.is_empty() {
+        let _ = writeln!(o, "\n{}:", t(lang, "cli.options"));
+        let width = spec.params.iter().map(|p| p.key.len()).max().unwrap_or(0);
+        for p in &spec.params {
+            let label = lang.param(id, p.key);
+            let default = default(p).map(|d| format!("; {}", t(lang, "cli.default").replace("{value}", &d))).unwrap_or_default();
+            let _ = writeln!(o, "  {:<width$}  {label} [{}{default}]", p.key, values(p));
+        }
+    }
+    let option = spec
+        .params
+        .iter()
+        .find_map(|p| match &p.kind {
+            ParamKind::Select { options } => options.iter().find(|x| p.default != **x).map(|x| format!(" -p {}={x}", p.key)),
+            _ => None,
+        })
+        .unwrap_or_default();
+    let input = match (sub, spec.takes_input) {
+        ("run", _) => format!(" *.{}", sample(spec)),
+        (_, true) => " \"...\"".into(),
+        _ => String::new(),
+    };
+    let command = format!("xnz {sub} {id}{option}{input}");
+    let _ = writeln!(o, "\n{}:\n  {command}", t(lang, "cli.example"));
+    o
+}
+
+fn sample(spec: &ToolSpec) -> &'static str {
+    match spec.accepts.first() {
+        Some(FileKind::Image) => "jpg",
+        Some(FileKind::Video) => "mp4",
+        Some(FileKind::Audio) => "mp3",
+        Some(FileKind::Pdf) => "pdf",
+        Some(FileKind::Svg) => "svg",
+        Some(FileKind::Archive) => "zip",
+        Some(FileKind::Text) => "txt",
+        _ => "*",
+    }
+}
+
+/// Every tool, as the repository documentation.
+pub fn markdown(registry: &Registry, lang: Lang) -> String {
+    let pt = lang == Lang::PtBr;
+    let total = registry.tools().len();
+    let mut o = if pt {
+        format!(
+            "# Catálogo\n\nGerado por `cargo run -p xnz-cli -- --lang pt catalog --markdown > docs/catalogo.md`; não edite à mão.\n\n{total} ferramentas. A coluna CLI diz como chamar cada uma no terminal; as opções aparecem com `xnz info <id>`.\n"
+        )
+    } else {
+        format!(
+            "# Catalog\n\nGenerated by `cargo run -p xnz-cli -- --lang en catalog --markdown`; do not edit by hand.\n\n{total} tools. The CLI column tells how to call each one from a terminal; `xnz info <id>` shows its options.\n"
+        )
+    };
+    let head =
+        if pt { "| Ferramenta | O que faz | Id | CLI | Precisa de |" } else { "| Tool | What it does | Id | CLI | Needs |" };
+    for c in Category::ALL {
+        let _ = write!(
+            o,
+            "\n## {}\n\n{head}\n|---|---|---|---|---|\n",
+            t(lang, &format!("category.{}", json!(c).as_str().unwrap_or_default()))
+        );
+        for d in registry.tools().iter().filter(|d| d.spec.category == c) {
+            let s = &d.spec;
+            let cli = command(d).map(|c| format!("`xnz {c}`")).unwrap_or_default();
+            let mut needs = vec![];
+            if s.requires.contains(&Component::Ffmpeg) {
+                needs.push("FFmpeg");
+            }
+            if s.network {
+                needs.push("internet");
+            }
+            let _ = writeln!(
+                o,
+                "| {} | {} | `{}` | {cli} | {} |",
+                t(lang, &format!("{}.name", s.id)),
+                t(lang, &format!("{}.desc", s.id)).replace('|', "\\|"),
+                s.id,
+                needs.join(", ")
+            );
+        }
+    }
+    o
+}
