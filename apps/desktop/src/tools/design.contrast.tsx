@@ -7,7 +7,13 @@ import { ColorField } from "@/workbench/ParamField";
 import { Split } from "@/workbench/Screen";
 
 const k = (s: string, a?: Record<string, string>) => t(`design.contrast.s.${s}`, a);
-const RULES = [["body", "AA", 4.5], ["large", "AA", 3], ["parts", "AA", 3], ["body", "AAA", 7], ["large", "AAA", 4.5]] as const;
+const RULES = [
+  ["body", "AA", 4.5],
+  ["large", "AA", 3],
+  ["parts", "AA", 3],
+  ["body", "AAA", 7],
+  ["large", "AAA", 4.5],
+] as const;
 
 /** Nearest lightness of the same hue that reaches `goal`, or null when neither direction can. */
 export function fix(fg: RGB, bg: RGB, goal: number): string | null {
@@ -35,8 +41,12 @@ export default function Contrast() {
     <Split
       controls={
         <>
-          <Field label={k("text")}>{({ id }) => <ColorField id={id} value={fg} onChange={(v) => set({ fg: v })} />}</Field>
-          <Field label={t("p.background")}>{({ id }) => <ColorField id={id} value={bg} onChange={(v) => set({ bg: v })} />}</Field>
+          <Field label={k("text")}>
+            {({ id }) => <ColorField id={id} value={fg} onChange={(v) => set({ fg: v })} />}
+          </Field>
+          <Field label={t("p.background")}>
+            {({ id }) => <ColorField id={id} value={bg} onChange={(v) => set({ bg: v })} />}
+          </Field>
           <Button icon={<ArrowsLeftRight size={15} />} onClick={() => set({ fg: bg, bg: fg })}>
             {k("swap")}
           </Button>

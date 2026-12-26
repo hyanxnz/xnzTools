@@ -1,14 +1,22 @@
 import { CaretDown, FolderOpen, SlidersHorizontal } from "@phosphor-icons/react";
 import { useApp } from "@/app/store";
-import { ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import type { OutputOptions } from "@/lib/types";
 import { Button, Field, IconButton, Popover, Select, Switch } from "@/ui";
 
 const tail = (p: string) => p.split(/[\\/]/).filter(Boolean).slice(-2).join("\\");
 
 /** Where results go and what they are called. */
-export function OutputPicker({ value, onChange, single }: { value: OutputOptions; onChange: (o: OutputOptions) => void; single?: boolean }) {
+export function OutputPicker({
+  value,
+  onChange,
+  single,
+}: {
+  value: OutputOptions;
+  onChange: (o: OutputOptions) => void;
+  single?: boolean;
+}) {
   const set = (patch: Partial<OutputOptions>) => onChange({ ...value, ...patch });
   const fallback = useApp((s) => s.settings.output.dir);
   const pick = async () => {
@@ -32,10 +40,24 @@ export function OutputPicker({ value, onChange, single }: { value: OutputOptions
         {(close) => (
           <div role="menu">
             {[
-              { on: !value.dir && !value.replace_original, label: t("ui.same_folder"), run: () => set({ dir: null, replace_original: false }) },
-              ...(fallback && fallback !== value.dir ? [{ on: false, label: tail(fallback), run: () => set({ dir: fallback, replace_original: false }) }] : []),
+              {
+                on: !value.dir && !value.replace_original,
+                label: t("ui.same_folder"),
+                run: () => set({ dir: null, replace_original: false }),
+              },
+              ...(fallback && fallback !== value.dir
+                ? [{ on: false, label: tail(fallback), run: () => set({ dir: fallback, replace_original: false }) }]
+                : []),
               { on: !!value.dir && !value.replace_original, label: t("ui.choose_folder"), run: pick },
-              ...(single ? [] : [{ on: value.replace_original, label: t("ui.replace_original"), run: () => set({ dir: null, replace_original: true }) }]),
+              ...(single
+                ? []
+                : [
+                    {
+                      on: value.replace_original,
+                      label: t("ui.replace_original"),
+                      run: () => set({ dir: null, replace_original: true }),
+                    },
+                  ]),
             ].map((o) => (
               <button
                 key={o.label}
@@ -60,11 +82,24 @@ export function OutputPicker({ value, onChange, single }: { value: OutputOptions
           <div className="stack" style={{ padding: 8, width: 280, gap: 12 }}>
             <Field label={t("ui.pattern")} hint={t("ui.pattern_hint")}>
               {({ id }) => (
-                <input id={id} className="input mono" placeholder="{name}" value={value.pattern} onChange={(e) => set({ pattern: e.target.value })} />
+                <input
+                  id={id}
+                  className="input mono"
+                  placeholder="{name}"
+                  value={value.pattern}
+                  onChange={(e) => set({ pattern: e.target.value })}
+                />
               )}
             </Field>
             <Field label={t("ui.subfolder")}>
-              {({ id }) => <input id={id} className="input" value={value.subfolder ?? ""} onChange={(e) => set({ subfolder: e.target.value || null })} />}
+              {({ id }) => (
+                <input
+                  id={id}
+                  className="input"
+                  value={value.subfolder ?? ""}
+                  onChange={(e) => set({ subfolder: e.target.value || null })}
+                />
+              )}
             </Field>
             <Field label={t("ui.conflict")}>
               {({ id }) => (
@@ -72,13 +107,22 @@ export function OutputPicker({ value, onChange, single }: { value: OutputOptions
                   id={id}
                   value={value.conflict}
                   onChange={(conflict) => set({ conflict })}
-                  options={(["rename", "overwrite", "skip"] as const).map((v) => ({ value: v, label: t(`ui.conflict_${v}`) }))}
+                  options={(["rename", "overwrite", "skip"] as const).map((v) => ({
+                    value: v,
+                    label: t(`ui.conflict_${v}`),
+                  }))}
                 />
               )}
             </Field>
             {!single && (
               <Field label={t("ui.replace_original")} hint={t("ui.replace_hint")} inline>
-                {({ id }) => <Switch checked={value.replace_original} labelledBy={`${id}-l`} onChange={(v) => set({ replace_original: v })} />}
+                {({ id }) => (
+                  <Switch
+                    checked={value.replace_original}
+                    labelledBy={`${id}-l`}
+                    onChange={(v) => set({ replace_original: v })}
+                  />
+                )}
               </Field>
             )}
           </div>

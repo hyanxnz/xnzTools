@@ -43,7 +43,16 @@ export function parseSize(text: string): number | null {
   const n = Number(m[1].replace(",", "."));
   const u = (m[2] ?? "b").toLowerCase();
   const mult: Record<string, number> = {
-    b: 1, k: 1e3, kb: 1e3, m: 1e6, mb: 1e6, g: 1e9, gb: 1e9, kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3,
+    b: 1,
+    k: 1e3,
+    kb: 1e3,
+    m: 1e6,
+    mb: 1e6,
+    g: 1e9,
+    gb: 1e9,
+    kib: 1024,
+    mib: 1024 ** 2,
+    gib: 1024 ** 3,
   };
   return Number.isFinite(n) ? Math.round(n * (mult[u] ?? 1)) : null;
 }
@@ -51,7 +60,13 @@ export function parseSize(text: string): number | null {
 export const relTime = (at: number): string => {
   const f = new Intl.RelativeTimeFormat(getLang(), { numeric: "auto" });
   const s = (at - Date.now()) / 1000;
-  const steps: [number, Intl.RelativeTimeFormatUnit][] = [[60, "second"], [3600, "minute"], [86400, "hour"], [2592000, "day"], [31536000, "month"]];
+  const steps: [number, Intl.RelativeTimeFormatUnit][] = [
+    [60, "second"],
+    [3600, "minute"],
+    [86400, "hour"],
+    [2592000, "day"],
+    [31536000, "month"],
+  ];
   let div = 1;
   for (const [limit, unit] of steps) {
     if (Math.abs(s) < limit) return f.format(Math.round(s / div), unit);

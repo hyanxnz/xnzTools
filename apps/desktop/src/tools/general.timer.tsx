@@ -18,7 +18,12 @@ const ZERO: Clock = { since: null, before: 0 };
 const elapsed = (c: Clock) => c.before + (c.since === null ? 0 : Date.now() - c.since);
 
 /** Lives outside the screen: a timer must go off wherever the user is. */
-const useClocks = create<{ watch: Clock; laps: number[]; timer: Clock; total: number }>(() => ({ watch: ZERO, laps: [], timer: ZERO, total: 0 }));
+const useClocks = create<{ watch: Clock; laps: number[]; timer: Clock; total: number }>(() => ({
+  watch: ZERO,
+  laps: [],
+  timer: ZERO,
+  total: 0,
+}));
 let alarm = 0;
 
 function beep() {
@@ -76,7 +81,12 @@ export default function TimerScreen() {
   const reset = () => (mode === "timer" ? setTimer(ZERO, 0) : useClocks.setState({ watch: ZERO, laps: [] }));
   return (
     <div className="timer">
-      <Segmented label={k("mode")} value={mode} onChange={(v) => set({ mode: v })} options={["timer", "watch"].map((v) => ({ value: v, label: k(v) }))} />
+      <Segmented
+        label={k("mode")}
+        value={mode}
+        onChange={(v) => set({ mode: v })}
+        options={["timer", "watch"].map((v) => ({ value: v, label: k(v) }))}
+      />
       <output className="timer-face mono" aria-live="off">
         {mode === "timer" ? show(left, false) : show(elapsed(watch), true)}
       </output>
@@ -84,14 +94,27 @@ export default function TimerScreen() {
         <div className="row">
           {(["h", "m", "s"] as const).map((u) => (
             <span key={u} className="row" style={{ gap: 5 }}>
-              <Num label={k(u)} width={64} min={0} max={u === "h" ? 99 : 59} value={{ h, m, s }[u]} onChange={(v) => set({ [u]: Math.trunc(v) })} />
+              <Num
+                label={k(u)}
+                width={64}
+                min={0}
+                max={u === "h" ? 99 : 59}
+                value={{ h, m, s }[u]}
+                onChange={(v) => set({ [u]: Math.trunc(v) })}
+              />
               <span className="dim">{u}</span>
             </span>
           ))}
         </div>
       )}
       <div className="row">
-        <Button variant="primary" className="run" disabled={mode === "timer" && !started && asked === 0} icon={running ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />} onClick={toggle}>
+        <Button
+          variant="primary"
+          className="run"
+          disabled={mode === "timer" && !started && asked === 0}
+          icon={running ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
+          onClick={toggle}
+        >
           {k(running ? "pause" : started ? "resume" : "start")}
         </Button>
         {mode === "watch" && running && (

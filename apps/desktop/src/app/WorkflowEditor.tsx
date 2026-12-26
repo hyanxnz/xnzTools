@@ -1,10 +1,25 @@
 import {
-  ArrowCounterClockwise, CaretLeft, CaretRight, Copy, DotsThree, Eye, EyeSlash, Folder, FolderOpen, FolderPlus, MagnifyingGlass, Plus, Stop, Trash, UploadSimple, WarningCircle,
+  ArrowCounterClockwise,
+  CaretLeft,
+  CaretRight,
+  Copy,
+  DotsThree,
+  Eye,
+  EyeSlash,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  MagnifyingGlass,
+  Plus,
+  Stop,
+  Trash,
+  UploadSimple,
+  WarningCircle,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bytes, percent } from "@/lib/format";
-import { ipc, toError } from "@/lib/ipc";
 import { errorText, t, tAny, toolDesc, toolName } from "@/lib/i18n";
+import { ipc, toError } from "@/lib/ipc";
 import { fold } from "@/lib/search";
 import type { AppError, FileKind, ToolSpec, Workflow } from "@/lib/types";
 import { Button, Dialog, IconButton, Menu, type MenuItem } from "@/ui";
@@ -19,14 +34,24 @@ import { iconOf } from "./icons";
 import { jobProgress, runWorkflow, undoJob, useJob } from "./jobs";
 import { addWorkflowFiles, defaults, EMPTY_FLOW, go, toast, toastError, useApp, useToolState } from "./store";
 
-function StepPicker({ kinds, onPick, onClose }: { kinds: FileKind[] | null; onPick: (spec: ToolSpec) => void; onClose: () => void }) {
+function StepPicker({
+  kinds,
+  onPick,
+  onClose,
+}: {
+  kinds: FileKind[] | null;
+  onPick: (spec: ToolSpec) => void;
+  onClose: () => void;
+}) {
   const tools = useApp((s) => s.tools);
   const [q, setQ] = useState("");
   const list = useMemo(() => {
     const words = fold(q).split(/\s+/).filter(Boolean);
     return [...tools.values()]
-      .filter((x) => x.chainable && x.surface === "files" && fits(x, kinds))
-      .filter((x) => words.every((w) => fold(`${toolName(x.id)} ${toolDesc(x.id)} ${tAny([`${x.id}.keywords`], "")}`).includes(w)));
+      .filter((x) => x.chainable && fits(x, kinds))
+      .filter((x) =>
+        words.every((w) => fold(`${toolName(x.id)} ${toolDesc(x.id)} ${tAny([`${x.id}.keywords`], "")}`).includes(w)),
+      );
   }, [q, tools, kinds]);
   return (
     <Dialog title={t("ui.add_step")} onClose={onClose}>
@@ -34,7 +59,6 @@ function StepPicker({ kinds, onPick, onClose }: { kinds: FileKind[] | null; onPi
         <MagnifyingGlass size={14} />
         <input
           className="input"
-          // biome-ignore lint/a11y/noAutofocus: opened to search
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -93,7 +117,9 @@ export default function WorkflowEditor({ id }: { id: string }) {
     const x = tools.get(s.tool);
     return s.enabled && (!x || !fits(x, kinds[i] ?? null));
   });
-  const needsFfmpeg = flow.steps.map((s) => s.enabled && tools.get(s.tool)).find((x): x is ToolSpec => !!x && x.requires.includes("ffmpeg"));
+  const needsFfmpeg = flow.steps
+    .map((s) => s.enabled && tools.get(s.tool))
+    .find((x): x is ToolSpec => !!x && x.requires.includes("ffmpeg"));
   const ready = useRequirements(needsFfmpeg ?? ({ requires: [] } as unknown as ToolSpec));
   const active = flow.steps.some((s) => s.enabled);
   const can = files.length > 0 && active && broken < 0 && ready === true && !running;
@@ -111,7 +137,11 @@ export default function WorkflowEditor({ id }: { id: string }) {
   };
   const add = (x: ToolSpec) => {
     const where = adding ?? flow.steps.length;
-    setSteps([...flow.steps.slice(0, where), { tool: x.id, params: defaults(x), enabled: true }, ...flow.steps.slice(where)]);
+    setSteps([
+      ...flow.steps.slice(0, where),
+      { tool: x.id, params: defaults(x), enabled: true },
+      ...flow.steps.slice(where),
+    ]);
     setAt(where);
     setAdding(null);
   };
@@ -119,7 +149,9 @@ export default function WorkflowEditor({ id }: { id: string }) {
     try {
       const saved = await ipc.saveWorkflow({ ...flow, name: flow.name.trim() || t("ui.new_workflow") });
       useApp.setState((s) => ({
-        workflows: s.workflows.some((w) => w.id === saved.id) ? s.workflows.map((w) => (w.id === saved.id ? saved : w)) : [...s.workflows, saved],
+        workflows: s.workflows.some((w) => w.id === saved.id)
+          ? s.workflows.map((w) => (w.id === saved.id ? saved : w))
+          : [...s.workflows, saved],
         tool: { ...s.tool, [`flow:${id}`]: undefined, [`flow:${saved.id}`]: undefined },
         // The draft's address no longer means anything once it has an id.
         route: { view: "workflow", id: saved.id },
@@ -155,7 +187,10 @@ export default function WorkflowEditor({ id }: { id: string }) {
       disabled: !flow.steps.length,
       onClick: async () => {
         const path = await ipc.pickSave(`${flowName(flow)}.xnzflow.json`);
-        if (path) await ipc.exportWorkflow({ ...flow, name: flowName(flow) }, path).then(() => toast(t("ui.saved")), toastError);
+        if (path)
+          await ipc
+            .exportWorkflow({ ...flow, name: flowName(flow) }, path)
+            .then(() => toast(t("ui.saved")), toastError);
       },
     },
   ];
@@ -165,7 +200,9 @@ export default function WorkflowEditor({ id }: { id: string }) {
         label: t("ui.duplicate"),
         icon: <Copy size={15} />,
         onClick: () => {
-          useApp.setState((s) => ({ tool: { ...s.tool, "flow:new": { ...flow, id: "", name: t("ui.copy_of", { name: flow.name }) } } }));
+          useApp.setState((s) => ({
+            tool: { ...s.tool, "flow:new": { ...flow, id: "", name: t("ui.copy_of", { name: flow.name }) } },
+          }));
           go({ view: "workflow", id: "new" });
         },
       },
@@ -182,7 +219,11 @@ export default function WorkflowEditor({ id }: { id: string }) {
             toast(t("ui.workflow_deleted", { name: flow.name }), {
               action: {
                 label: t("ui.undo"),
-                run: () => void ipc.saveWorkflow(flow).then((w) => useApp.setState((s) => ({ workflows: [...s.workflows, w] }))).catch(toastError),
+                run: () =>
+                  void ipc
+                    .saveWorkflow(flow)
+                    .then((w) => useApp.setState((s) => ({ workflows: [...s.workflows, w] })))
+                    .catch(toastError),
               },
             });
           } catch (e) {
@@ -197,7 +238,14 @@ export default function WorkflowEditor({ id }: { id: string }) {
   return (
     <div className="view tool-view">
       <header className="view-head">
-        <input className="title-input" value={flow.name} placeholder={t("ui.new_workflow")} aria-label={t("ui.name")} maxLength={80} onChange={(e) => setFlow({ name: e.target.value })} />
+        <input
+          className="title-input"
+          value={flow.name}
+          placeholder={t("ui.new_workflow")}
+          aria-label={t("ui.name")}
+          maxLength={80}
+          onChange={(e) => setFlow({ name: e.target.value })}
+        />
         <span className="grow" />
         <Menu label={t("ui.more")} icon={<DotsThree size={18} weight="bold" />} items={more} />
         <Button disabled={!dirty || !flow.steps.length} onClick={save}>
@@ -219,7 +267,6 @@ export default function WorkflowEditor({ id }: { id: string }) {
                   const Glyph = iconOf(s.tool, x?.category ?? "general");
                   const bad = i === broken;
                   return (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: steps have no identity beyond their position
                     <li key={i} className="flow-cell">
                       <button
                         type="button"
@@ -256,7 +303,13 @@ export default function WorkflowEditor({ id }: { id: string }) {
                           )}
                         </span>
                       </button>
-                      <button type="button" className="flow-join" aria-label={t("ui.add_step_here")} data-tip={t("ui.add_step_here")} onClick={() => setAdding(i + 1)}>
+                      <button
+                        type="button"
+                        className="flow-join"
+                        aria-label={t("ui.add_step_here")}
+                        data-tip={t("ui.add_step_here")}
+                        onClick={() => setAdding(i + 1)}
+                      >
                         <CaretRight size={14} className="join-line" />
                         <Plus size={13} className="join-plus" />
                       </button>
@@ -283,7 +336,11 @@ export default function WorkflowEditor({ id }: { id: string }) {
                   )}
                 </span>
                 <span className="grow" />
-                <Button small icon={<Plus size={14} />} onClick={async () => addWorkflowFiles(await ipc.listFiles(await ipc.pickFiles([]), ["any"]))}>
+                <Button
+                  small
+                  icon={<Plus size={14} />}
+                  onClick={async () => addWorkflowFiles(await ipc.listFiles(await ipc.pickFiles([]), ["any"]))}
+                >
                   {t("ui.choose_files")}
                 </Button>
                 <IconButton
@@ -295,7 +352,13 @@ export default function WorkflowEditor({ id }: { id: string }) {
                     if (dir) addWorkflowFiles(await ipc.listFiles([dir], ["any"]));
                   }}
                 />
-                <IconButton small label={t("ui.clear_list")} icon={<Trash size={15} />} disabled={!files.length || running} onClick={() => setRun({ ...EMPTY_FLOW })} />
+                <IconButton
+                  small
+                  label={t("ui.clear_list")}
+                  icon={<Trash size={15} />}
+                  disabled={!files.length || running}
+                  onClick={() => setRun({ ...EMPTY_FLOW })}
+                />
               </div>
               {files.length > 0 ? (
                 <FileTable
@@ -318,8 +381,20 @@ export default function WorkflowEditor({ id }: { id: string }) {
               <div className="panel-head">
                 <h3 className="ellipsis">{toolName(spec.id)}</h3>
                 <span className="row" style={{ gap: 0 }}>
-                  <IconButton small label={t("ui.move_left")} icon={<CaretLeft size={14} />} disabled={at === 0} onClick={() => move(at, at - 1)} />
-                  <IconButton small label={t("ui.move_right")} icon={<CaretRight size={14} />} disabled={at === flow.steps.length - 1} onClick={() => move(at, at + 1)} />
+                  <IconButton
+                    small
+                    label={t("ui.move_left")}
+                    icon={<CaretLeft size={14} />}
+                    disabled={at === 0}
+                    onClick={() => move(at, at - 1)}
+                  />
+                  <IconButton
+                    small
+                    label={t("ui.move_right")}
+                    icon={<CaretRight size={14} />}
+                    disabled={at === flow.steps.length - 1}
+                    onClick={() => move(at, at + 1)}
+                  />
                   <IconButton
                     small
                     label={t(step.enabled ? "ui.disable_step" : "ui.enable_step")}
@@ -341,10 +416,16 @@ export default function WorkflowEditor({ id }: { id: string }) {
                 <ParamFields
                   spec={spec}
                   values={{ ...defaults(spec), ...step.params }}
-                  onChange={(p) => setSteps(flow.steps.map((s, i) => (i === at ? { ...s, params: { ...s.params, ...p } } : s)))}
+                  onChange={(p) =>
+                    setSteps(flow.steps.map((s, i) => (i === at ? { ...s, params: { ...s.params, ...p } } : s)))
+                  }
                   error={error}
                 />
-                <PresetMenu spec={spec} params={step.params} onApply={(params) => setSteps(flow.steps.map((s, i) => (i === at ? { ...s, params } : s)))} />
+                <PresetMenu
+                  spec={spec}
+                  params={step.params}
+                  onApply={(params) => setSteps(flow.steps.map((s, i) => (i === at ? { ...s, params } : s)))}
+                />
               </div>
             </aside>
           )}
@@ -361,7 +442,17 @@ export default function WorkflowEditor({ id }: { id: string }) {
                   </Button>
                 )}
                 {sum.can_undo && (
-                  <Button small variant="ghost" icon={<ArrowCounterClockwise size={14} />} onClick={() => jobId && undoJob(jobId).then((n) => toast(t("ui.undone", { n }))).catch(toastError)}>
+                  <Button
+                    small
+                    variant="ghost"
+                    icon={<ArrowCounterClockwise size={14} />}
+                    onClick={() =>
+                      jobId &&
+                      undoJob(jobId)
+                        .then((n) => toast(t("ui.undone", { n })))
+                        .catch(toastError)
+                    }
+                  >
                     {t("ui.undo")}
                   </Button>
                 )}
@@ -387,7 +478,13 @@ export default function WorkflowEditor({ id }: { id: string }) {
           </footer>
         </div>
       </div>
-      {adding !== null && <StepPicker kinds={flow.steps.length ? (kinds[adding] ?? null) : ["any"]} onPick={add} onClose={() => setAdding(null)} />}
+      {adding !== null && (
+        <StepPicker
+          kinds={flow.steps.length ? (kinds[adding] ?? null) : ["any"]}
+          onPick={add}
+          onClose={() => setAdding(null)}
+        />
+      )}
     </div>
   );
 }

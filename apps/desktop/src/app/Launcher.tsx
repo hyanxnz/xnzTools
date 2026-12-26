@@ -1,10 +1,10 @@
+import { invoke } from "@tauri-apps/api/core";
 import { emitTo } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { toastError } from "./store";
 import { Palette } from "./Palette";
+import { toastError } from "./store";
 
 const win = getCurrentWindow();
 

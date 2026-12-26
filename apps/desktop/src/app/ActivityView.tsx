@@ -1,8 +1,8 @@
 import { ArrowCounterClockwise, FolderOpen, Repeat, Stop, Trash } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { bytes, percent, relTime } from "@/lib/format";
-import { ipc } from "@/lib/ipc";
 import { t, toolName } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import type { HistoryEntry } from "@/lib/types";
 import { Button, IconButton, Progress } from "@/ui";
 import { openPath } from "@/workbench/FileTable";
@@ -11,7 +11,11 @@ import { type Job, jobProgress, undoJob, useJobs } from "./jobs";
 import { go, openTool, toast, toastError, useApp } from "./store";
 
 const fileName = (p: string) => p.split(/[\\/]/).pop() ?? p;
-const jobName = (tool: string, title?: string) => title ?? (useApp.getState().tools.has(tool) ? toolName(tool) : (useApp.getState().workflows.find((w) => w.id === tool)?.name ?? t("ui.workflow")));
+const jobName = (tool: string, title?: string) =>
+  title ??
+  (useApp.getState().tools.has(tool)
+    ? toolName(tool)
+    : (useApp.getState().workflows.find((w) => w.id === tool)?.name ?? t("ui.workflow")));
 
 function Running({ job }: { job: Job }) {
   const spec = useApp.getState().tools.get(job.tool);
@@ -20,7 +24,11 @@ function Running({ job }: { job: Job }) {
   return (
     <li className="log-row running">
       <Glyph size={18} />
-      <button type="button" className="log-main link" onClick={() => (spec ? go({ view: "tool", id: job.tool }) : go({ view: "workflows" }))}>
+      <button
+        type="button"
+        className="log-main link"
+        onClick={() => (spec ? go({ view: "tool", id: job.tool }) : go({ view: "workflows" }))}
+      >
         <span className="tool-name">{jobName(job.tool, job.title)}</span>
         <Progress value={p} label={jobName(job.tool, job.title)} />
       </button>
@@ -44,21 +52,39 @@ function Past({ e, undo }: { e: HistoryEntry; undo?: () => void }) {
         <span className="dim ellipsis">
           {e.files[0] ? fileName(e.files[0]) : ""}
           {e.count > 1 && ` ${t("ui.and_more", { n: e.count - 1 })}`}
-          {e.failed > 0 && <span className="err-text"> {t("ui.n_failed", { n: e.failed })}</span>}
+          {e.failed > 0 && <span className="err-text">, {t("ui.n_failed", { n: e.failed })}</span>}
         </span>
       </span>
       {Math.abs(saved) > 0.005 && (
         <span className="num dim">
-          {bytes(e.bytes_out)} <span className={saved < 0 ? "saved" : ""}>{percent(saved).replace(/^(?=\d)/, "+")}</span>
+          {bytes(e.bytes_out)}{" "}
+          <span className={saved < 0 ? "saved" : ""}>{percent(saved).replace(/^(?=\d)/, "+")}</span>
         </span>
       )}
-      <time className="faint log-time" dateTime={new Date(e.at).toISOString()} data-tip={new Date(e.at).toLocaleString()}>
+      <time
+        className="faint log-time"
+        dateTime={new Date(e.at).toISOString()}
+        data-tip={new Date(e.at).toLocaleString()}
+      >
         {relTime(e.at)}
       </time>
       <span className="row" style={{ gap: 2 }}>
         {undo && <IconButton small label={t("ui.undo")} icon={<ArrowCounterClockwise size={14} />} onClick={undo} />}
-        {spec && <IconButton small label={t("ui.do_again")} icon={<Repeat size={14} />} onClick={() => openTool(e.tool, { params: e.params, paths: e.files })} />}
-        <IconButton small label={t("ui.open_result_folder")} icon={<FolderOpen size={14} />} disabled={!e.output_dir} onClick={() => e.output_dir && openPath(e.output_dir)} />
+        {spec && (
+          <IconButton
+            small
+            label={t("ui.do_again")}
+            icon={<Repeat size={14} />}
+            onClick={() => openTool(e.tool, { params: e.params, paths: e.files })}
+          />
+        )}
+        <IconButton
+          small
+          label={t("ui.open_result_folder")}
+          icon={<FolderOpen size={14} />}
+          disabled={!e.output_dir}
+          onClick={() => e.output_dir && openPath(e.output_dir)}
+        />
       </span>
     </li>
   );
@@ -77,8 +103,17 @@ export function ActivityView() {
   const undoable = jobs.filter((j) => j.summary?.can_undo && !j.undone);
   /** Entries on disk don't know job ids; the start time ties this session's jobs to them. */
   const undoFor = (e: HistoryEntry) => {
-    const j = undoable.find((x) => x.tool === e.tool && x.paths[0] === e.files[0] && Math.abs((x.summary?.ms ?? 0) + x.startedAt - e.at) < 2500);
-    return j && (() => void undoJob(j.id).then((n) => toast(t("ui.undone", { n }))).catch(toastError));
+    const j = undoable.find(
+      (x) =>
+        x.tool === e.tool && x.paths[0] === e.files[0] && Math.abs((x.summary?.ms ?? 0) + x.startedAt - e.at) < 2500,
+    );
+    return (
+      j &&
+      (() =>
+        void undoJob(j.id)
+          .then((n) => toast(t("ui.undone", { n })))
+          .catch(toastError))
+    );
   };
   return (
     <div className="view">
@@ -90,7 +125,12 @@ export function ActivityView() {
             small
             variant="ghost"
             icon={<Trash size={14} />}
-            onClick={() => ipc.clearHistory().then(() => setPast([])).catch(toastError)}
+            onClick={() =>
+              ipc
+                .clearHistory()
+                .then(() => setPast([]))
+                .catch(toastError)
+            }
           >
             {t("ui.clear_history")}
           </Button>
@@ -107,7 +147,6 @@ export function ActivityView() {
         {past && past.length > 0 && (
           <ul aria-label={t("ui.history")}>
             {past.map((e, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: entries have no id and are only prepended
               <Past key={`${e.at}${i}`} e={e} undo={undoFor(e)} />
             ))}
           </ul>

@@ -12,7 +12,11 @@ const r = (s: string) => t(`net.http.r.${s}`);
 const STAGES = ["dns_ms", "connect_ms", "tls_ms", "first_byte_ms", "download_ms"] as const;
 
 export default function Http() {
-  const [{ url, method, result }, set] = useToolState("net.http", { url: "", method: "GET", result: null as NetHttpResult | null });
+  const [{ url, method, result }, set] = useToolState("net.http", {
+    url: "",
+    method: "GET",
+    result: null as NetHttpResult | null,
+  });
   const task = useTask("net.http");
   const run = async () => {
     set({ result: null });
@@ -28,10 +32,22 @@ export default function Http() {
     <div className="screen scroll">
       <NetBar label={t("net.http.s.run")} run={run} running={task.running} cancel={task.cancel} disabled={!url.trim()}>
         <div style={{ width: 90 }}>
-          <Select label={r("method")} value={method} options={["GET", "HEAD"].map((v) => ({ value: v, label: v }))} onChange={(v) => set({ method: v })} />
+          <Select
+            label={r("method")}
+            value={method}
+            options={["GET", "HEAD"].map((v) => ({ value: v, label: v }))}
+            onChange={(v) => set({ method: v })}
+          />
         </div>
-        {/* biome-ignore lint/a11y/noAutofocus: the first thing to fill */}
-        <input autoFocus className="input grow" spellCheck={false} value={url} placeholder="https://example.com" aria-label={r("url")} onChange={(e) => set({ url: e.target.value })} />
+        <input
+          autoFocus
+          className="input grow"
+          spellCheck={false}
+          value={url}
+          placeholder="https://example.com"
+          aria-label={r("url")}
+          onChange={(e) => set({ url: e.target.value })}
+        />
       </NetBar>
       {result?.failure && (
         <Callout tone="err" title={r(`failure_${result.failure.stage}`)}>
@@ -43,7 +59,6 @@ export default function Http() {
           <h2>{r("redirects")}</h2>
           <ul>
             {result.redirects.map((x, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a chain can visit a URL twice
               <li key={i} className="record">
                 <span className="mono dim">{x.status}</span>
                 <span className="mono selectable grow">{x.url}</span>
@@ -57,7 +72,8 @@ export default function Http() {
         <>
           <section>
             <h2>
-              <span className={`mono ${res.status < 400 ? "ok-text" : "err-text"}`}>{res.status}</span> {res.reason} <span className="dim plain">{res.version}</span>
+              <span className={`mono ${res.status < 400 ? "ok-text" : "err-text"}`}>{res.status}</span> {res.reason}{" "}
+              <span className="dim plain">{res.version}</span>
             </h2>
             <p className="mono dim selectable">{res.url}</p>
           </section>
@@ -90,8 +106,18 @@ export default function Http() {
               <Values
                 rows={[
                   { label: "TLS", value: [result.tls.version, result.tls.cipher].filter(Boolean).join(", ") },
-                  { label: r("status"), value: result.tls.trusted ? r("trusted") : `${r("untrusted")} ${result.tls.problem ?? ""}` },
-                  ...(cert ? [{ label: r("subject"), value: cert.subject }, { label: r("issuer"), value: cert.issuer }, { label: r("not_before"), value: day(cert.not_before) }, { label: r("not_after"), value: day(cert.not_after) }] : []),
+                  {
+                    label: r("status"),
+                    value: result.tls.trusted ? r("trusted") : `${r("untrusted")} ${result.tls.problem ?? ""}`,
+                  },
+                  ...(cert
+                    ? [
+                        { label: r("subject"), value: cert.subject },
+                        { label: r("issuer"), value: cert.issuer },
+                        { label: r("not_before"), value: day(cert.not_before) },
+                        { label: r("not_after"), value: day(cert.not_after) },
+                      ]
+                    : []),
                 ]}
               />
             </section>
@@ -115,7 +141,8 @@ export default function Http() {
           {res.body.text && (
             <section>
               <h2>
-                {r("body")} <span className="dim plain num">{bytes(res.body.bytes)}</span> {res.body.truncated && <span className="faint plain">{r("truncated")}</span>}
+                {r("body")} <span className="dim plain num">{bytes(res.body.bytes)}</span>{" "}
+                {res.body.truncated && <span className="faint plain">{r("truncated")}</span>}
               </h2>
               <pre className="mono selectable http-body">{res.body.text.slice(0, 20_000)}</pre>
             </section>

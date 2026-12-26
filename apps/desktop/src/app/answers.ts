@@ -1,7 +1,7 @@
 import { evaluate, tidy } from "@/lib/calc";
 import { formats, parseColor, toHex } from "@/lib/color";
-import { ipc } from "@/lib/ipc";
 import { getLang, t } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import { fold } from "@/lib/search";
 import type { ParamValues } from "@/lib/types";
 import { parseConversion } from "@/lib/units";
@@ -27,15 +27,31 @@ export function answer(query: string): Answer[] {
   const conv = parseConversion(q);
   if (conv) {
     const v = show(conv.result);
-    out.push({ label: `${show(conv.value)} ${conv.from.names[0]}`, value: `${v} ${conv.to.names[0]}`, copy: String(tidy(conv.result)), tool: "general.units" });
+    out.push({
+      label: `${show(conv.value)} ${conv.from.names[0]}`,
+      value: `${v} ${conv.to.names[0]}`,
+      copy: String(tidy(conv.result)),
+      tool: "general.units",
+    });
   }
   const pct = /^\s*([\d.,]+)\s*%\s*(?:de|of)\s*([\d.,]+)\s*$/i.exec(q);
-  const value = pct ? evaluate(`(${pct[1]}%)*(${pct[2]})`) : /[+\-*/^%x×÷(]/.test(q) || /^\w+\(/.test(q) ? evaluate(q) : null;
-  if (value !== null && !conv && !/^-?[\d.,]+$/.test(q)) out.push({ label: q, value: show(value), copy: String(tidy(value)), tool: "general.calculator" });
+  const value = pct
+    ? evaluate(`(${pct[1]}%)*(${pct[2]})`)
+    : /[+\-*/^%x×÷(]/.test(q) || /^\w+\(/.test(q)
+      ? evaluate(q)
+      : null;
+  if (value !== null && !conv && !/^-?[\d.,]+$/.test(q))
+    out.push({ label: q, value: show(value), copy: String(tidy(value)), tool: "general.calculator" });
   const c = q.length > 2 ? parseColor(q) : null;
   if (c) {
     const f = formats(c);
-    out.push({ label: f.HEX ?? toHex(c), value: `${f.RGB}  ${f.HSL}`, copy: f.HEX, color: toHex(c), tool: "design.color" });
+    out.push({
+      label: f.HEX ?? toHex(c),
+      value: `${f.RGB}  ${f.HSL}`,
+      copy: f.HEX,
+      color: toHex(c),
+      tool: "design.color",
+    });
   }
   return out;
 }

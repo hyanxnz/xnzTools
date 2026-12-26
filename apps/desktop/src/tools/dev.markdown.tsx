@@ -1,7 +1,7 @@
 import { FloppyDisk } from "@phosphor-icons/react";
 import { toast, toastError, useToolState } from "@/app/store";
-import { call, ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { call, ipc } from "@/lib/ipc";
 import { useCall } from "@/lib/useCall";
 import { Button, CopyButton } from "@/ui";
 import { TextPane } from "@/workbench/TextInput";
@@ -45,8 +45,12 @@ export default function Markdown() {
             </Button>
           </header>
           {/* biome-ignore lint/a11y/useKeyWithClickEvents: Enter on a link fires click too */}
-          {/* biome-ignore lint/security/noDangerouslySetInnerHtml: the engine escapes raw HTML and drops script links; the CSP blocks the rest */}
-          <article className="prose scroll selectable" onClick={click} dangerouslySetInnerHTML={{ __html: data?.html ?? "" }} />
+          <article
+            className="prose scroll selectable"
+            onClick={click}
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: the engine escapes raw HTML and drops script links; the CSP blocks the rest
+            dangerouslySetInnerHTML={{ __html: data?.html ?? "" }}
+          />
         </section>
       </div>
     </div>

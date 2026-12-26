@@ -11,7 +11,13 @@ const r = (s: string) => t(`net.port.r.${s}`);
 const STATES = ["open", "filtered", "closed"] as const;
 
 export default function Ports() {
-  const [{ host, ports, results, address, only }, set] = useToolState("net.port", { host: "", ports: "80, 443", results: [] as PortResult[], address: "", only: "" });
+  const [{ host, ports, results, address, only }, set] = useToolState("net.port", {
+    host: "",
+    ports: "80, 443",
+    results: [] as PortResult[],
+    address: "",
+    only: "",
+  });
   const task = useTask<NetPortProgress>("net.port");
   const p = task.progress;
   // biome-ignore lint/correctness/useExhaustiveDependencies: one update per event
@@ -24,13 +30,34 @@ export default function Ports() {
     if (x) set({ results: x.ports, address: x.address });
   };
   const count = (s: string) => results.filter((x) => x.state === s).length;
-  const shown = [...results].filter((x) => !only || x.state === only).sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state) || a.port - b.port);
+  const shown = [...results]
+    .filter((x) => !only || x.state === only)
+    .sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state) || a.port - b.port);
   return (
     <div className="screen scroll">
-      <NetBar label={t("net.port.s.run")} run={run} running={task.running} cancel={task.cancel} disabled={!host.trim() || !ports.trim()}>
-        {/* biome-ignore lint/a11y/noAutofocus: the first thing to fill */}
-        <input autoFocus className="input grow" spellCheck={false} value={host} placeholder="192.168.0.10" aria-label={r("host")} onChange={(e) => set({ host: e.target.value })} />
-        <input className="input mono grow" spellCheck={false} value={ports} aria-label={r("ports")} onChange={(e) => set({ ports: e.target.value })} />
+      <NetBar
+        label={t("net.port.s.run")}
+        run={run}
+        running={task.running}
+        cancel={task.cancel}
+        disabled={!host.trim() || !ports.trim()}
+      >
+        <input
+          autoFocus
+          className="input grow"
+          spellCheck={false}
+          value={host}
+          placeholder="192.168.0.10"
+          aria-label={r("host")}
+          onChange={(e) => set({ host: e.target.value })}
+        />
+        <input
+          className="input mono grow"
+          spellCheck={false}
+          value={ports}
+          aria-label={r("ports")}
+          onChange={(e) => set({ ports: e.target.value })}
+        />
       </NetBar>
       <p className="field-hint">
         {r("ports_hint")} {t("net.port.s.yours")}

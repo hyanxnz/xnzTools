@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { patchBench, toast, toastError, useBench, useToolState } from "@/app/store";
 import { contrast, formats, parseColor, type RGB } from "@/lib/color";
 import { percent } from "@/lib/format";
-import { call, ipc, thumbUrl } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { call, ipc, thumbUrl } from "@/lib/ipc";
 import type { ToolSpec } from "@/lib/types";
 import { Segmented } from "@/ui";
 import { EmptyMat } from "@/workbench/FileBench";
@@ -21,7 +21,13 @@ export default function ImagePalette({ spec }: { spec: ToolSpec }) {
   useEffect(() => {
     if (!path) return;
     let live = true;
-    const timer = setTimeout(() => call<PaletteResult>("image.palette", { path, count }).then((c) => live && setColors(c)).catch(toastError), 80);
+    const timer = setTimeout(
+      () =>
+        call<PaletteResult>("image.palette", { path, count })
+          .then((c) => live && setColors(c))
+          .catch(toastError),
+      80,
+    );
     return () => {
       live = false;
       clearTimeout(timer);
@@ -33,9 +39,19 @@ export default function ImagePalette({ spec }: { spec: ToolSpec }) {
     <Split
       controls={
         <>
-          <PathField label={t("ui.picture")} kinds={["image"]} value={path} onChange={(p) => patchBench(spec.id, { files: [entryOf(p, "image")] })} />
+          <PathField
+            label={t("ui.picture")}
+            kinds={["image"]}
+            value={path}
+            onChange={(p) => patchBench(spec.id, { files: [entryOf(p, "image")] })}
+          />
           <Slide label={k("count")} min={2} max={16} value={count} onChange={(v) => set({ count: Math.trunc(v) })} />
-          <Segmented label={k("copy_as")} value={as} onChange={(v) => set({ as: v })} options={["HEX", "RGB", "HSL", "OKLCH"].map((v) => ({ value: v, label: v }))} />
+          <Segmented
+            label={k("copy_as")}
+            value={as}
+            onChange={(v) => set({ as: v })}
+            options={["HEX", "RGB", "HSL", "OKLCH"].map((v) => ({ value: v, label: v }))}
+          />
           {colors.length > 0 && <CodeOut code={colors.map((c, i) => `--color-${i + 1}: ${say(c.hex)};`).join("\n")} />}
         </>
       }
@@ -52,7 +68,11 @@ export default function ImagePalette({ spec }: { spec: ToolSpec }) {
             <button
               key={c.hex}
               type="button"
-              style={{ background: c.hex, flexGrow: c.share, color: contrast(rgb, [1, 1, 1]) > contrast(rgb, [0, 0, 0]) ? "#fff" : "#000" }}
+              style={{
+                background: c.hex,
+                flexGrow: c.share,
+                color: contrast(rgb, [1, 1, 1]) > contrast(rgb, [0, 0, 0]) ? "#fff" : "#000",
+              }}
               aria-label={`${t("ui.copy")} ${say(c.hex)}, ${percent(c.share)}`}
               data-tip={`${say(c.hex)}  ${percent(c.share)}`}
               onClick={() => ipc.copyText(say(c.hex)).then(() => toast(t("ui.copied_value", { value: say(c.hex) })))}

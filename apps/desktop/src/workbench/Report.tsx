@@ -16,8 +16,12 @@ export interface ReportData {
 }
 
 /** The engine writes measures with a point (`2.68 MB`); versions, times and names must stay as they are. */
-const local = (s: string) => (/^-?\d+\.\d+( (kB|MB|GB|kbps|Mbps|kHz|Hz|fps|dB|dpi|mm|cm|in|s|EV))?$/.test(s) ? s.replace(".", (1.1).toLocaleString(getLang())[1]!) : s);
-const text = (v: unknown): string => (typeof v === "string" ? local(v) : Array.isArray(v) ? v.map(text).join(", ") : String(v ?? ""));
+const local = (s: string) =>
+  /^-?\d+\.\d+( (kB|MB|GB|kbps|Mbps|kHz|Hz|fps|dB|dpi|mm|cm|in|s|EV))?$/.test(s)
+    ? s.replace(".", (1.1).toLocaleString(getLang())[1]!)
+    : s;
+const text = (v: unknown): string =>
+  typeof v === "string" ? local(v) : Array.isArray(v) ? v.map(text).join(", ") : String(v ?? "");
 
 const shown = (r: ReportRow, label: (k: string) => string): string => {
   const v = r.value;
@@ -40,22 +44,24 @@ export function Report({ tool, data }: { tool: string; data: ReportData }) {
           {tAny([`${tool}.r.warn_${w}`, `${tool}.r.${w}`], w)}
         </p>
       ))}
-      {data.groups.filter((g) => g.rows.length).map((g, n) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a video has one group per audio track, all with the same key
-        <section key={n}>
-          <h3>{label(g.key)}</h3>
-          <dl>
-            {g.rows.map((r, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: labels can repeat, order is fixed
-              <div key={i} className="report-row">
-                <dt className="dim">{label(r.label)}</dt>
-                <dd className={`selectable ${r.format === "mono" ? "mono" : ""} ${r.warning ? "err-text" : ""}`}>{shown(r, label)}</dd>
-                <CopyButton text={r.format === "mono" ? text(r.value) : shown(r, label)} />
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+      {data.groups
+        .filter((g) => g.rows.length)
+        .map((g, n) => (
+          <section key={n}>
+            <h3>{label(g.key)}</h3>
+            <dl>
+              {g.rows.map((r, i) => (
+                <div key={i} className="report-row">
+                  <dt className="dim">{label(r.label)}</dt>
+                  <dd className={`selectable ${r.format === "mono" ? "mono" : ""} ${r.warning ? "err-text" : ""}`}>
+                    {shown(r, label)}
+                  </dd>
+                  <CopyButton text={r.format === "mono" ? text(r.value) : shown(r, label)} />
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
     </div>
   );
 }

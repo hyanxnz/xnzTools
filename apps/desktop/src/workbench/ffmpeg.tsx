@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { toastError } from "@/app/store";
 import { bytes } from "@/lib/format";
-import { call } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { call } from "@/lib/ipc";
 import type { ToolSpec } from "@/lib/types";
 import { Button, Callout, Progress } from "@/ui";
 
@@ -50,7 +50,11 @@ export function FfmpegPrompt() {
     setAbort(ctl);
     setP({ phase: "download", received: 0, total: c?.size ?? 0 });
     try {
-      await call<unknown, InstallProgress>("components.install", { id: "ffmpeg" }, { signal: ctl.signal, onProgress: setP });
+      await call<unknown, InstallProgress>(
+        "components.install",
+        { id: "ffmpeg" },
+        { signal: ctl.signal, onProgress: setP },
+      );
       await checkFfmpeg();
     } catch (e) {
       toastError(e);

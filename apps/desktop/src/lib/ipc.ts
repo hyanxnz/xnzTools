@@ -1,8 +1,22 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type {
-  AppError, Bootstrap, FileEntry, FileKind, HistoryEntry, InputItem, JobEvent, OutputOptions, ParamValues, Preset,
-  Preview, Probe, Settings, Suggestion, TextOut, Workflow,
+  AppError,
+  Bootstrap,
+  FileEntry,
+  FileKind,
+  HistoryEntry,
+  InputItem,
+  JobEvent,
+  OutputOptions,
+  ParamValues,
+  Preset,
+  Preview,
+  Probe,
+  Settings,
+  Suggestion,
+  TextOut,
+  Workflow,
 } from "./types";
 
 /** Every rejection from the backend is an `AppError`; this normalizes the rest. */

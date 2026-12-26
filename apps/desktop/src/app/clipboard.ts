@@ -18,7 +18,10 @@ export function useClipboard(): ClipOffer | null {
   const [clip, setClip] = useState<Clip | null>(null);
   useEffect(() => {
     if (!allowed) return setClip(null);
-    const read = () => void call<Clip>("clipboard.read", {}).then(setClip).catch(() => setClip(null));
+    const read = () =>
+      void call<Clip>("clipboard.read", {})
+        .then(setClip)
+        .catch(() => setClip(null));
     read();
     addEventListener("focus", read);
     return () => removeEventListener("focus", read);

@@ -3,7 +3,10 @@ export type RGB = [number, number, number];
 export type RGBA = [number, number, number, number];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const hex2 = (v: number) => Math.round(clamp(v) * 255).toString(16).padStart(2, "0");
+const hex2 = (v: number) =>
+  Math.round(clamp(v) * 255)
+    .toString(16)
+    .padStart(2, "0");
 
 export const toHex = ([r, g, b, a = 1]: number[]) => `#${hex2(r!)}${hex2(g!)}${hex2(b!)}${a < 1 ? hex2(a) : ""}`;
 
@@ -19,7 +22,10 @@ export function parseColor(s: string): RGBA | null {
   }
   const m = /^(rgba?|hsla?|hsv|hsb|cmyk|oklch|oklab)?\s*\(?\s*([-\d.%°,/\s]+(?:deg)?[-\d.%°,/\s]*)\)?$/.exec(q);
   if (!m?.[2]) return null;
-  const parts = m[2].replace(/deg/g, "").split(/[\s,/]+/).filter(Boolean);
+  const parts = m[2]
+    .replace(/deg/g, "")
+    .split(/[\s,/]+/)
+    .filter(Boolean);
   const kind = m[1] ?? "";
   if (parts.length < 3 || parts.length > 5 || (!kind && parts.length !== 3)) return null;
   const v = parts.map((p) => Number.parseFloat(p));
@@ -28,8 +34,12 @@ export function parseColor(s: string): RGBA | null {
   const alpha = (i: number) => (v[i] === undefined ? 1 : clamp(pct(i) ? v[i]! / 100 : v[i]!));
   const unit = (i: number) => clamp(v[i]! / 100);
   switch (kind) {
-    case "hsl": case "hsla": return [...hslToRgb([v[0]!, unit(1), unit(2)]), alpha(3)];
-    case "hsv": case "hsb": return [...hsvToRgb([v[0]!, unit(1), unit(2)]), 1];
+    case "hsl":
+    case "hsla":
+      return [...hslToRgb([v[0]!, unit(1), unit(2)]), alpha(3)];
+    case "hsv":
+    case "hsb":
+      return [...hsvToRgb([v[0]!, unit(1), unit(2)]), 1];
     case "cmyk": {
       if (v.length < 4) return null;
       const k = unit(3);
@@ -40,7 +50,8 @@ export function parseColor(s: string): RGBA | null {
       const a = (v[2]! * Math.PI) / 180;
       return [...oklabToRgb([l, v[1]! * Math.cos(a), v[1]! * Math.sin(a)]), alpha(3)];
     }
-    case "oklab": return [...oklabToRgb([pct(0) ? v[0]! / 100 : v[0]!, v[1]!, v[2]!]), alpha(3)];
+    case "oklab":
+      return [...oklabToRgb([pct(0) ? v[0]! / 100 : v[0]!, v[1]!, v[2]!]), alpha(3)];
     default: {
       if (v.slice(0, 3).some((x) => x < 0 || x > 255)) return null;
       const c = (i: number) => (pct(i) ? v[i]! / 100 : v[i]! / 255);
@@ -68,7 +79,16 @@ function hue(r: number, g: number, b: number, max: number, d: number): number {
 }
 const sector = (h: number, c: number, x: number): RGB => {
   const s = Math.floor((((h % 360) + 360) % 360) / 60);
-  return ([[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]] as RGB[])[s]!;
+  return (
+    [
+      [c, x, 0],
+      [x, c, 0],
+      [0, c, x],
+      [0, x, c],
+      [x, 0, c],
+      [c, 0, x],
+    ] as RGB[]
+  )[s]!;
 };
 export function hslToRgb([h, s, l]: RGB): RGB {
   const c = (1 - Math.abs(2 * l - 1)) * s;

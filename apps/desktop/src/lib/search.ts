@@ -17,7 +17,10 @@ export interface Hit {
 }
 
 export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-export const words = (s: string) => fold(s).split(/[^\p{L}\p{N}#+]+/u).filter(Boolean);
+export const words = (s: string) =>
+  fold(s)
+    .split(/[^\p{L}\p{N}#+]+/u)
+    .filter(Boolean);
 
 const STOP = new Set(
   words(
@@ -26,9 +29,28 @@ const STOP = new Set(
   ),
 );
 
+/** Everyday words for the same action. The first of each line is the one tools use in their keywords. */
+const SAME = new Map<string, string>();
+for (const line of [
+  "diminuir menor menores pequeno pequena leve encolher reduzir pesado pesada",
+  "shrink smaller small lighter reduce heavy",
+  "juntar unir mesclar combinar emendar",
+  "merge join combine unite",
+  "remover tirar apagar excluir limpar",
+  "remove delete erase clear",
+  "converter transformar virar mudar trocar",
+  "convert transform change turn",
+  "cortar recortar aparar",
+  "trim cut crop",
+]) {
+  const [first, ...rest] = line.split(" ");
+  for (const w of rest) SAME.set(w, first!);
+}
+
 const EXT_KIND: Record<string, FileKind> = {};
 for (const [kind, exts] of Object.entries({
-  image: "png jpg jpeg webp avif gif bmp tiff ico heic heif jxl foto fotos imagem imagens photo photos image images picture print",
+  image:
+    "png jpg jpeg webp avif gif bmp tiff ico heic heif jxl foto fotos imagem imagens photo photos image images picture print",
   svg: "svg",
   video: "mp4 mkv webm mov avi wmv flv video videos",
   audio: "mp3 wav flac ogg opus m4a aac wma audio audios musica musicas music song",
@@ -92,7 +114,8 @@ export function parseIntent(query: string): Intent {
   });
   const m = /\b(?:para|pra|em|to|into|as)\s+(?:\.)?([a-z0-9]{2,5})\b/.exec(q);
   if (m?.[1] && (EXT_KIND[m[1]] || ["epub"].includes(m[1]))) out.target = m[1] === "jpeg" ? "jpg" : m[1];
-  out.tokens = words(q).filter((w) => !STOP.has(w));
+  // "menor que 1 MB" is a limit; "foto menor" is what to do.
+  out.tokens = words(q).filter((w) => !STOP.has(w) || (w === "menor" && out.size === undefined));
   for (const w of out.tokens) if (EXT_KIND[w] && w !== out.target) out.sources.add(EXT_KIND[w]);
   return out;
 }
@@ -137,12 +160,22 @@ export function search(entries: Entry[], query: string, boost: (id: string) => n
     for (const q of tokens) {
       let best = 0;
       for (const [weight, ws] of entry.fields) for (const w of ws) best = Math.max(best, weight * match(q, w));
+      const same = SAME.get(q);
+      if (same && best < 1.6)
+        for (const [weight, ws] of entry.fields) if (ws.includes(same)) best = Math.max(best, weight * 0.85);
+      // "foto" is met by any tool that takes pictures, even if it never says so.
+      const kind = EXT_KIND[q];
+      if (kind && entry.spec?.accepts.includes(kind)) best = Math.max(best, 1);
       if (best < 0.4) missing++;
       else score += best;
     }
     const got = entry.spec ? understand(entry.spec, intent) : { params: {}, bonus: 0 };
     if (!score && !(tokens.length === 0 && got.bonus)) continue;
-    const hit = { entry, params: got.params, score: score / Math.max(1, tokens.length) + got.bonus * 0.5 + boost(entry.id) };
+    const hit = {
+      entry,
+      params: got.params,
+      score: score / Math.max(1, tokens.length) + got.bonus * 0.5 + boost(entry.id),
+    };
     if (missing === 0) strict.push(hit);
     else if (missing < tokens.length) loose.push({ ...hit, score: hit.score * 0.6 ** missing });
   }

@@ -63,19 +63,41 @@ export default function Compare({ spec }: { spec: ToolSpec }) {
       }
     >
       {task.running ? (
-        <Working text={p ? `${bytes(p.done)} / ${bytes(p.total)}` : t("ui.working")} value={p ? p.done / Math.max(1, p.total) : undefined} onCancel={task.cancel} />
+        <Working
+          text={p ? `${bytes(p.done)} / ${bytes(p.total)}` : t("ui.working")}
+          value={p ? p.done / Math.max(1, p.total) : undefined}
+          onCancel={task.cancel}
+        />
       ) : !result ? (
         <Blank title={k("choose")}>{k("hint")}</Blank>
       ) : (
         <>
           <h2 className="verdict">
-            {result.identical ? <CheckCircle size={22} color="var(--ok)" /> : <NotEquals size={22} color="var(--err)" />}
+            {result.identical ? (
+              <CheckCircle size={22} color="var(--ok)" />
+            ) : (
+              <NotEquals size={22} color="var(--err)" />
+            )}
             {k(result.same_file ? "same_file" : result.identical ? "identical" : "different")}
           </h2>
           <Values
             rows={[
-              { label: k("size"), value: result.size_a === result.size_b ? bytes(result.size_a) : `${bytes(result.size_a)} / ${bytes(result.size_b)}` },
-              ...(result.first_difference === null ? [] : [{ label: k("first"), value: k("byte", { n: result.first_difference.toLocaleString(getLang()) }), copy: String(result.first_difference) }]),
+              {
+                label: k("size"),
+                value:
+                  result.size_a === result.size_b
+                    ? bytes(result.size_a)
+                    : `${bytes(result.size_a)} / ${bytes(result.size_b)}`,
+              },
+              ...(result.first_difference === null
+                ? []
+                : [
+                    {
+                      label: k("first"),
+                      value: k("byte", { n: result.first_difference.toLocaleString(getLang()) }),
+                      copy: String(result.first_difference),
+                    },
+                  ]),
               { label: result.identical ? "SHA-256" : "SHA-256 A", value: result.sha256_a },
               ...(result.identical ? [] : [{ label: "SHA-256 B", value: result.sha256_b }]),
             ]}

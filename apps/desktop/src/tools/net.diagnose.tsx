@@ -9,7 +9,12 @@ import type { DiagnoseStep, DiagnoseStepId, NetDiagnoseProgress, NetDiagnoseResu
 
 const r = (s: string, a?: Record<string, string>) => t(`net.diagnose.r.${s}`, a);
 const ORDER: DiagnoseStepId[] = ["adapter", "address", "gateway", "dns", "internet", "https", "clock"];
-const ICON = { ok: <CheckCircle size={20} color="var(--ok)" />, warn: <WarningCircle size={20} color="var(--warn)" />, fail: <XCircle size={20} color="var(--err)" />, skipped: <MinusCircle size={20} color="var(--text-3)" /> };
+const ICON = {
+  ok: <CheckCircle size={20} color="var(--ok)" />,
+  warn: <WarningCircle size={20} color="var(--warn)" />,
+  fail: <XCircle size={20} color="var(--err)" />,
+  skipped: <MinusCircle size={20} color="var(--text-3)" />,
+};
 
 /** The connection drawn as the path a packet takes, so the broken link is the thing you see. */
 export default function Diagnose() {
@@ -28,7 +33,12 @@ export default function Diagnose() {
   const next = ORDER.find((id) => !steps.some((s) => s.id === id));
   return (
     <div className="screen scroll">
-      <NetBar label={t(steps.length ? "net.diagnose.s.again" : "net.diagnose.s.run")} run={run} running={task.running} cancel={task.cancel}>
+      <NetBar
+        label={t(steps.length ? "net.diagnose.s.again" : "net.diagnose.s.run")}
+        run={run}
+        running={task.running}
+        cancel={task.cancel}
+      >
         <p className={`grow ${conclusion ? "conclusion" : "dim"}`} role="status">
           {conclusion ? r(`conclusion_${conclusion}`) : t("net.diagnose.s.hosts")}
         </p>
@@ -38,7 +48,13 @@ export default function Diagnose() {
           const s = steps.find((x) => x.id === id);
           return (
             <li key={id} data-status={s?.status}>
-              {s ? ICON[s.status] : task.running && id === next ? <span className="spinner" /> : <span className="hop-dot" />}
+              {s ? (
+                ICON[s.status]
+              ) : task.running && id === next ? (
+                <span className="spinner" />
+              ) : (
+                <span className="hop-dot" />
+              )}
               <span className="stack grow" style={{ gap: 0 }}>
                 <strong>{r(`step_${id}`)}</strong>
                 {s && <span className="dim">{r(s.code, s.args)}</span>}

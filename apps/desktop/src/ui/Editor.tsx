@@ -7,16 +7,39 @@ import { yaml } from "@codemirror/lang-yaml";
 import { bracketMatching, HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
 import { toml } from "@codemirror/legacy-modes/mode/toml";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
-import { Annotation, Compartment, EditorState, type Extension, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
 import {
-  Decoration, type DecorationSet, drawSelection, EditorView, highlightActiveLine, highlightSpecialChars, keymap, lineNumbers, placeholder as hint,
+  Annotation,
+  Compartment,
+  EditorState,
+  type Extension,
+  RangeSetBuilder,
+  StateEffect,
+  StateField,
+} from "@codemirror/state";
+import {
+  Decoration,
+  type DecorationSet,
+  drawSelection,
+  EditorView,
+  highlightActiveLine,
+  highlightSpecialChars,
+  placeholder as hint,
+  keymap,
+  lineNumbers,
 } from "@codemirror/view";
 import { tags as T } from "@lezer/highlight";
 import { useEffect, useRef } from "react";
 import type { Diagnostic } from "@/lib/types";
 
 const LANGS: Record<string, () => Extension> = {
-  json, xml, html: xml, svg: xml, yaml, sql, markdown, toml: () => StreamLanguage.define(toml),
+  json,
+  xml,
+  html: xml,
+  svg: xml,
+  yaml,
+  sql,
+  markdown,
+  toml: () => StreamLanguage.define(toml),
 };
 
 const highlight = syntaxHighlighting(
@@ -47,7 +70,12 @@ const theme = EditorView.theme({
   ".cm-panels": { backgroundColor: "var(--raised)", color: "var(--text)" },
   ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--line)" },
   ".cm-textfield": { backgroundColor: "var(--well)", border: "1px solid var(--line-strong)", borderRadius: "4px" },
-  ".cm-button": { backgroundImage: "none", backgroundColor: "transparent", border: "1px solid var(--line-strong)", borderRadius: "4px" },
+  ".cm-button": {
+    backgroundImage: "none",
+    backgroundColor: "transparent",
+    border: "1px solid var(--line-strong)",
+    borderRadius: "4px",
+  },
   ".cm-searchMatch": { backgroundColor: "color-mix(in oklab, var(--accent) 30%, transparent)" },
   ".cm-bad": { textDecoration: "underline wavy var(--err)", textUnderlineOffset: "3px" },
   ".cm-bad-line": { backgroundColor: "color-mix(in oklab, var(--err) 14%, transparent)" },
@@ -93,7 +121,17 @@ interface Props {
 }
 
 /** CodeMirror with our look. Read-only when `onChange` is absent. */
-export default function Editor({ value, onChange, lang, label, placeholder, diagnostics, marks: ranges, autoFocus, wrap = true }: Props) {
+export default function Editor({
+  value,
+  onChange,
+  lang,
+  label,
+  placeholder,
+  diagnostics,
+  marks: ranges,
+  autoFocus,
+  wrap = true,
+}: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const change = useRef(onChange);
@@ -108,18 +146,27 @@ export default function Editor({ value, onChange, lang, label, placeholder, diag
       state: EditorState.create({
         doc: value,
         extensions: [
-          lineNumbers(), highlightSpecialChars(), history(), drawSelection(), bracketMatching(), highlightActiveLine(), highlightSelectionMatches(),
+          lineNumbers(),
+          highlightSpecialChars(),
+          history(),
+          drawSelection(),
+          bracketMatching(),
+          highlightActiveLine(),
+          highlightSelectionMatches(),
           search({ top: true }),
           // Tab moves focus out of the editor unless there is something to indent.
           keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, ...(readOnly ? [] : [indentWithTab])]),
-          highlight, theme, marks,
+          highlight,
+          theme,
+          marks,
           conf.current.lang.of(lang && LANGS[lang] ? LANGS[lang]() : []),
           conf.current.wrap.of(wrap ? EditorView.lineWrapping : []),
           EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false" }),
           readOnly ? [EditorState.readOnly.of(true)] : [],
           placeholder ? hint(placeholder) : [],
           EditorView.updateListener.of((u) => {
-            if (u.docChanged && !u.transactions.some((tr) => tr.annotation(external))) change.current?.(u.state.doc.toString());
+            if (u.docChanged && !u.transactions.some((tr) => tr.annotation(external)))
+              change.current?.(u.state.doc.toString());
           }),
         ],
       }),
@@ -140,6 +187,7 @@ export default function Editor({ value, onChange, lang, label, placeholder, diag
   useEffect(() => {
     view.current?.dispatch({ effects: conf.current.wrap.reconfigure(wrap ? EditorView.lineWrapping : []) });
   }, [wrap]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new text drops the marks, so they are set again
   useEffect(() => {
     const v = view.current;
     if (!v) return;
@@ -149,7 +197,11 @@ export default function Editor({ value, onChange, lang, label, placeholder, diag
       const line = v.state.doc.line(d.line);
       const at = Math.min(line.to, line.from + Math.max(0, d.column - 1));
       const end = Math.min(line.to, at + 1);
-      list.push(end > at ? { from: at, to: end, class: "cm-bad" } : { from: Math.max(line.from, at - 1), to: at, class: "cm-bad" });
+      list.push(
+        end > at
+          ? { from: at, to: end, class: "cm-bad" }
+          : { from: Math.max(line.from, at - 1), to: at, class: "cm-bad" },
+      );
     }
     v.dispatch({ effects: setMarks.of(list) });
   }, [diagnostics, ranges, value]);

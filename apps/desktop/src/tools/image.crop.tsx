@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type Area, dragArea, type Grip, ratioArea } from "@/lib/crop";
-import { thumbUrl } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { thumbUrl } from "@/lib/ipc";
 import type { ToolSpec } from "@/lib/types";
 import { FileBench, type StageProps } from "@/workbench/FileBench";
 
@@ -26,7 +26,9 @@ function CropStage({ file, probe, params, onParams }: StageProps) {
   const x = Math.min(n("x"), W - 1);
   const y = Math.min(n("y"), H - 1);
   const area: Area =
-    params.mode === "area" ? { x, y, w: Math.min(n("width") || W, W - x), h: Math.min(n("height") || H, H - y) } : ratioArea(W, H, String(params.ratio), String(params.position));
+    params.mode === "area"
+      ? { x, y, w: Math.min(n("width") || W, W - x), h: Math.min(n("height") || H, H - y) }
+      : ratioArea(W, H, String(params.ratio), String(params.position));
   const put = (a: Area) => onParams({ mode: "area", x: a.x, y: a.y, width: a.w, height: a.h });
 
   const drag = (grip: Grip) => (e: React.PointerEvent) => {
@@ -39,7 +41,17 @@ function CropStage({ file, probe, params, onParams }: StageProps) {
     const locked = params.mode === "ratio";
     const move = (ev: Event) => {
       const m = ev as PointerEvent;
-      put(dragArea(from.area, grip, (m.clientX - from.px) / scale, (m.clientY - from.py) / scale, W, H, locked || m.shiftKey ? from.area.w / from.area.h : undefined));
+      put(
+        dragArea(
+          from.area,
+          grip,
+          (m.clientX - from.px) / scale,
+          (m.clientY - from.py) / scale,
+          W,
+          H,
+          locked || m.shiftKey ? from.area.w / from.area.h : undefined,
+        ),
+      );
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("lostpointercapture", () => el.removeEventListener("pointermove", move), { once: true });
@@ -56,9 +68,9 @@ function CropStage({ file, probe, params, onParams }: StageProps) {
     <div ref={box} className="mat crop-stage">
       <div className="crop-image" style={{ width: W * scale, height: H * scale }}>
         <img src={thumbUrl(file.path, 1600)} alt={file.name} draggable={false} />
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the frame is moved with the arrow keys */}
         <div
           className="crop-frame"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the frame is moved with the arrow keys
           tabIndex={0}
           role="application"
           aria-label={`${t("image.crop.s.frame")} ${area.w} × ${area.h}`}

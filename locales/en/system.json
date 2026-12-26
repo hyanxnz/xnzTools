@@ -67,7 +67,7 @@
   "net.dns.r.servfail": "The server could not find out",
   "net.dns.r.refused": "The server refused to answer",
   "net.diagnose.name": "Diagnose connection",
-  "net.diagnose.desc": "Checks each step from your adapter to a website and tells where it fails; contacts cp.cloudflare.com, 1.1.1.1 and 8.8.8.8.",
+  "net.diagnose.desc": "Checks each step from your adapter to a website and tells where it fails.",
   "net.diagnose.keywords": "internet not working, no internet, troubleshoot, connection problem, fix network, wifi, router, dns, sem internet, diagnóstico",
   "net.diagnose.r.step_adapter": "Network adapter",
   "net.diagnose.r.step_address": "IP address",

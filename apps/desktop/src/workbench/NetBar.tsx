@@ -4,7 +4,14 @@ import { t } from "@/lib/i18n";
 import { Button } from "@/ui";
 
 /** Top line of network tools: what to ask, and the button that sends it. Nothing goes out before that. */
-export function NetBar({ children, run, running, cancel, disabled, label }: {
+export function NetBar({
+  children,
+  run,
+  running,
+  cancel,
+  disabled,
+  label,
+}: {
   children?: ReactNode;
   run: () => void;
   running: boolean;

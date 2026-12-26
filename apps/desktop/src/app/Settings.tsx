@@ -2,12 +2,12 @@ import { ArrowCounterClockwise, DownloadSimple, FolderOpen, Trash, UploadSimple 
 import { type ReactNode, useEffect, useState } from "react";
 import mark from "@/assets/mark.svg";
 import { bytes } from "@/lib/format";
-import { call, ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { call, ipc } from "@/lib/ipc";
 import type { Settings as Config } from "@/lib/types";
 import { Button, Callout, IconButton, Segmented, Select, Switch } from "@/ui";
-import { checkFfmpeg, FfmpegPrompt } from "@/workbench/ffmpeg";
 import { openPath } from "@/workbench/FileTable";
+import { checkFfmpeg, FfmpegPrompt } from "@/workbench/ffmpeg";
 import { OutputPicker } from "@/workbench/OutputBar";
 import { COMMANDS, comboOf, rawKey, showCombo } from "./commands";
 import { start, toast, toastError, updateSettings, useApp } from "./store";
@@ -37,7 +37,11 @@ function Toggle({ name, label, hint }: { name: "tray" | "read_clipboard" | "hist
   const value = useApp((s) => s.settings[name]);
   return (
     <Row label={label} hint={hint} id={`set-${name}`}>
-      <Switch checked={value} labelledBy={`set-${name}`} onChange={(v) => updateSettings({ [name]: v } as Partial<Config>)} />
+      <Switch
+        checked={value}
+        labelledBy={`set-${name}`}
+        onChange={(v) => updateSettings({ [name]: v } as Partial<Config>)}
+      />
     </Row>
   );
 }
@@ -65,8 +69,21 @@ function KeyInput({ value, onChange, label }: { value: string; onChange: (combo:
     return () => removeEventListener("keydown", down, true);
   }, [listening, onChange]);
   return (
-    <button type="button" className="key-input" data-listening={listening || undefined} aria-label={`${label}: ${showCombo(value) || t("ui.no_shortcut")}`} onClick={() => setListening(true)} onBlur={() => setListening(false)}>
-      {listening ? <span className="faint">{t("ui.press_keys")}</span> : value ? <kbd>{showCombo(value)}</kbd> : <span className="faint">{t("ui.no_shortcut")}</span>}
+    <button
+      type="button"
+      className="key-input"
+      data-listening={listening || undefined}
+      aria-label={`${label}: ${showCombo(value) || t("ui.no_shortcut")}`}
+      onClick={() => setListening(true)}
+      onBlur={() => setListening(false)}
+    >
+      {listening ? (
+        <span className="faint">{t("ui.press_keys")}</span>
+      ) : value ? (
+        <kbd>{showCombo(value)}</kbd>
+      ) : (
+        <span className="faint">{t("ui.no_shortcut")}</span>
+      )}
     </button>
   );
 }
@@ -87,7 +104,14 @@ function Shortcuts() {
       </Row>
       {COMMANDS.map((c) => (
         <Row key={c.id} label={t(`cmd.${c.id}`)}>
-          {c.id in keys && <IconButton small label={t("ui.reset")} icon={<ArrowCounterClockwise size={13} />} onClick={() => set(c.id, c.key)} />}
+          {c.id in keys && (
+            <IconButton
+              small
+              label={t("ui.reset")}
+              icon={<ArrowCounterClockwise size={13} />}
+              onClick={() => set(c.id, c.key)}
+            />
+          )}
           <KeyInput label={t(`cmd.${c.id}`)} value={rawKey(c.id)} onChange={(combo) => set(c.id, combo)} />
         </Row>
       ))}
@@ -103,7 +127,9 @@ interface Integration {
 function Windows() {
   const [state, setState] = useState<Integration | null>(null);
   useEffect(() => {
-    void call<Integration>("integration.status", {}).then(setState).catch(() => {});
+    void call<Integration>("integration.status", {})
+      .then(setState)
+      .catch(() => {});
   }, []);
   const flip = (part: keyof Integration) => async (on: boolean) => {
     try {
@@ -146,10 +172,13 @@ function Components() {
   const [media, setMedia] = useState<MediaStatus | null>(null);
   const [own, setOwn] = useState<ComponentInfo | null>(null);
   const look = () => {
-    void call<MediaStatus>("media.status", {}).then(setMedia).catch(() => {});
-    void call<ComponentInfo[]>("components.list", {}).then((l) => setOwn(l.find((c) => c.id === "ffmpeg") ?? null)).catch(() => {});
+    void call<MediaStatus>("media.status", {})
+      .then(setMedia)
+      .catch(() => {});
+    void call<ComponentInfo[]>("components.list", {})
+      .then((l) => setOwn(l.find((c) => c.id === "ffmpeg") ?? null))
+      .catch(() => {});
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: read once
   useEffect(look, []);
   if (!media) return null;
   return (
@@ -260,7 +289,8 @@ export default function Settings() {
           <div className="about">
             <img src={mark} alt="" width={40} height={40} />
             <div>
-              <strong>xnzTools {boot.version}</strong> {boot.portable && <span className="faint">{t("ui.portable")}</span>}
+              <strong>xnzTools {boot.version}</strong>{" "}
+              {boot.portable && <span className="faint">{t("ui.portable")}</span>}
               <p className="dim">{t("ui.about_line")}</p>
             </div>
           </div>

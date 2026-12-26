@@ -1,15 +1,20 @@
-import { useToolState } from "@/app/store";
+import { toast, useToolState } from "@/app/store";
 import { contrast, oklchToRgb, parseColor, type RGB, rgbToOklch, toHex } from "@/lib/color";
-import { ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
-import { toast } from "@/app/store";
+import { ipc } from "@/lib/ipc";
 import { Field, Segmented } from "@/ui";
 import { ColorField } from "@/workbench/ParamField";
 import { CodeOut, Split } from "@/workbench/Screen";
 
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 const LIGHT = [0.975, 0.945, 0.89, 0.815, 0.735, 0.655, 0.57, 0.485, 0.405, 0.335, 0.255];
-const TURNS: Record<string, number[]> = { complement: [0, 180], analogous: [-30, 0, 30], triad: [0, 120, 240], split: [0, 150, 210], square: [0, 90, 180, 270] };
+const TURNS: Record<string, number[]> = {
+  complement: [0, 180],
+  analogous: [-30, 0, 30],
+  triad: [0, 120, 240],
+  split: [0, 150, 210],
+  square: [0, 90, 180, 270],
+};
 const k = (s: string) => t(`design.palette.s.${s}`);
 
 /** Eleven steps of one hue. The step closest in lightness is the color itself, untouched. */
@@ -53,7 +58,11 @@ export default function Palette() {
   const rgb: RGB = [p[0], p[1], p[2]];
   const scale = shades(rgb);
   const [L, C, h] = rgbToOklch(rgb);
-  const id = name.trim().toLowerCase().replace(/[^a-z\d]+/g, "-") || "brand";
+  const id =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z\d]+/g, "-") || "brand";
   const code =
     as === "css"
       ? `:root {\n${scale.map((c, i) => `  --${id}-${STEPS[i]}: ${c};`).join("\n")}\n}`
@@ -64,9 +73,30 @@ export default function Palette() {
     <Split
       controls={
         <>
-          <Field label={k("base")}>{({ id }) => <ColorField id={id} value={color} onChange={(v) => set({ color: v })} />}</Field>
-          <Field label={t("ui.name")}>{({ id }) => <input id={id} className="input" value={name} maxLength={40} onChange={(e) => set({ name: e.target.value })} />}</Field>
-          <Segmented label={k("format")} value={as} onChange={(v) => set({ as: v })} options={[{ value: "css", label: "CSS" }, { value: "tailwind", label: "Tailwind" }, { value: "json", label: "JSON" }]} />
+          <Field label={k("base")}>
+            {({ id }) => <ColorField id={id} value={color} onChange={(v) => set({ color: v })} />}
+          </Field>
+          <Field label={t("ui.name")}>
+            {({ id }) => (
+              <input
+                id={id}
+                className="input"
+                value={name}
+                maxLength={40}
+                onChange={(e) => set({ name: e.target.value })}
+              />
+            )}
+          </Field>
+          <Segmented
+            label={k("format")}
+            value={as}
+            onChange={(v) => set({ as: v })}
+            options={[
+              { value: "css", label: "CSS" },
+              { value: "tailwind", label: "Tailwind" },
+              { value: "json", label: "JSON" },
+            ]}
+          />
           <CodeOut code={code} />
         </>
       }
@@ -76,7 +106,9 @@ export default function Palette() {
       {Object.entries(TURNS).map(([key, turns]) => (
         <section key={key} style={{ marginTop: 18 }}>
           <h3>{k(key)}</h3>
-          <Swatches colors={turns.map((a) => (a === 0 ? toHex(rgb) : toHex(oklchToRgb([L, C, (h + a + 360) % 360]))))} />
+          <Swatches
+            colors={turns.map((a) => (a === 0 ? toHex(rgb) : toHex(oklchToRgb([L, C, (h + a + 360) % 360]))))}
+          />
         </section>
       ))}
     </Split>

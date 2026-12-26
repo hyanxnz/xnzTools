@@ -7,9 +7,18 @@ import { Num } from "@/workbench/Screen";
 
 /** Sentences with holes, because "which box is the base?" is what people get wrong. */
 export default function Percent() {
-  const [s, set] = useToolState("general.percent", { a: [15, 200], b: [30, 200], c: [200, 250], d: [200, 10], e: [180, 10] });
+  const [s, set] = useToolState("general.percent", {
+    a: [15, 200],
+    b: [30, 200],
+    c: [200, 250],
+    d: [200, 10],
+    e: [180, 10],
+  });
   type Key = keyof typeof s;
-  const show = (v: number, sign = false) => (Number.isFinite(v) ? tidy(v).toLocaleString(getLang(), { maximumFractionDigits: 4, signDisplay: sign ? "exceptZero" : "auto" }) : "–");
+  const show = (v: number, sign = false) =>
+    Number.isFinite(v)
+      ? tidy(v).toLocaleString(getLang(), { maximumFractionDigits: 4, signDisplay: sign ? "exceptZero" : "auto" })
+      : "–";
   const rows: { key: Key; result: number; percent?: boolean; sign?: boolean }[] = [
     { key: "a", result: (s.a[0]! / 100) * s.a[1]! },
     { key: "b", result: (s.b[0]! / s.b[1]!) * 100, percent: true },
@@ -27,8 +36,13 @@ export default function Percent() {
           if (!hole) return p;
           const at = Number(hole);
           return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a sentence never changes shape
-            <Num key={i} width={92} label={`${text} (${at + 1})`} value={s[key][at]!} onChange={(v) => set({ [key]: s[key].map((x, k) => (k === at ? v : x)) })} />
+            <Num
+              key={i}
+              width={92}
+              label={`${text} (${at + 1})`}
+              value={s[key][at]!}
+              onChange={(v) => set({ [key]: s[key].map((x, k) => (k === at ? v : x)) })}
+            />
           );
         });
         return (

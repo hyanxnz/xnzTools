@@ -25,7 +25,10 @@ export default function Ratio() {
               <Select
                 id={id}
                 value={COMMON.includes(simple) ? simple : ""}
-                options={[...(COMMON.includes(simple) ? [] : [{ value: "", label: k("custom") }]), ...COMMON.map((v) => ({ value: v, label: v }))]}
+                options={[
+                  ...(COMMON.includes(simple) ? [] : [{ value: "", label: k("custom") }]),
+                  ...COMMON.map((v) => ({ value: v, label: v })),
+                ]}
                 onChange={(v) => {
                   const [a, b] = v.split(":").map(Number);
                   if (a && b) base(a, b);
@@ -41,11 +44,29 @@ export default function Ratio() {
           </div>
           <span className="field-label">{k("scaled")}</span>
           <div className="row">
-            <Num label={t("p.width")} value={width} min={0.01} max={1e7} onChange={(v) => set({ width: v, height: round((v * h) / w) })} />
+            <Num
+              label={t("p.width")}
+              value={width}
+              min={0.01}
+              max={1e7}
+              onChange={(v) => set({ width: v, height: round((v * h) / w) })}
+            />
             <span className="faint">×</span>
-            <Num label={t("p.height")} value={height} min={0.01} max={1e7} onChange={(v) => set({ height: v, width: round((v * w) / h) })} />
+            <Num
+              label={t("p.height")}
+              value={height}
+              min={0.01}
+              max={1e7}
+              onChange={(v) => set({ height: v, width: round((v * w) / h) })}
+            />
           </div>
-          <Values rows={[{ label: k("ratio"), value: simple }, { label: k("decimal"), value: String(round(w / h * 100) / 100) }, { label: "CSS", value: `aspect-ratio: ${w / g} / ${h / g};` }]} />
+          <Values
+            rows={[
+              { label: k("ratio"), value: simple },
+              { label: k("decimal"), value: String(round((w / h) * 100) / 100) },
+              { label: "CSS", value: `aspect-ratio: ${w / g} / ${h / g};` },
+            ]}
+          />
         </>
       }
     >

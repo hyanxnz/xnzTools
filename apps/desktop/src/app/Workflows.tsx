@@ -1,6 +1,6 @@
 import { CaretRight, DownloadSimple, Plus } from "@phosphor-icons/react";
-import { ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import type { Workflow } from "@/lib/types";
 import { Button } from "@/ui";
 import { blankFlow, flowLine, flowName } from "./flow";
@@ -16,7 +16,6 @@ function FlowRow({ flow, onOpen }: { flow: Workflow; onOpen: () => void }) {
           {flow.steps.slice(0, 5).map((s, i) => {
             const Glyph = iconOf(s.tool, tools.get(s.tool)?.category ?? "general");
             return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a tool can appear twice in a workflow
               <span key={i} className="row" style={{ gap: 3 }}>
                 {i > 0 && <CaretRight size={9} className="faint" />}
                 <Glyph size={17} />

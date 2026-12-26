@@ -1,8 +1,8 @@
 import { ArrowRight, ClipboardText, FolderPlus, Plus, X } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { bytes } from "@/lib/format";
-import { ipc } from "@/lib/ipc";
 import { t, toolDesc, toolName } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import type { FileKind, ParamValues, Suggestion, ToolSpec } from "@/lib/types";
 import { Button, IconButton } from "@/ui";
 import { Thumb } from "@/workbench/FileTable";
@@ -31,7 +31,9 @@ function Clipboard() {
     <section className="clip" aria-label={t("ui.clipboard")}>
       <ClipboardText size={16} />
       <span className="dim">{t("ui.in_clipboard")}</span>
-      <span className="mono ellipsis clip-text">{image ? t("ui.an_image") : paths.length ? t("ui.n_files", { n: paths.length }) : text.slice(0, 120)}</span>
+      <span className="mono ellipsis clip-text">
+        {image ? t("ui.an_image") : paths.length ? t("ui.n_files", { n: paths.length }) : text.slice(0, 120)}
+      </span>
       {paths.length || image ? (
         <Button small onClick={() => (image ? takeImage() : receive(paths))}>
           {t("ui.use_it")}
@@ -69,7 +71,9 @@ function Dropped() {
     if (!spec.accepts.length && text) {
       try {
         const content = await ipc.readText(text.path);
-        useApp.setState((s) => ({ tool: { ...s.tool, [tool]: { ...(s.tool[tool] as object), input: content, text: content } } }));
+        useApp.setState((s) => ({
+          tool: { ...s.tool, [tool]: { ...(s.tool[tool] as object), input: content, text: content } },
+        }));
       } catch (e) {
         toastError(e);
       }
@@ -77,7 +81,10 @@ function Dropped() {
     }
     const hasFolder = files.some((f) => f.kind === "folder");
     if (hasFolder) return openTool(tool, { params, paths: files.map((f) => f.path) });
-    return openTool(tool, { params, files: files.filter((f) => spec.accepts.some((a) => a === f.kind || a === "any")) });
+    return openTool(tool, {
+      params,
+      files: files.filter((f) => spec.accepts.some((a) => a === f.kind || a === "any")),
+    });
   };
   const [main, ...rest] = ideas;
   return (
@@ -90,7 +97,9 @@ function Dropped() {
           {files.length > 12 && <span className="num dim">+{files.length - 12}</span>}
         </div>
         <div className="dropped-sum">
-          <strong className="ellipsis">{files.length === 1 ? files[0]!.name : t("ui.n_files", { n: files.length })}</strong>
+          <strong className="ellipsis">
+            {files.length === 1 ? files[0]!.name : t("ui.n_files", { n: files.length })}
+          </strong>
           <span className="dim">
             {kinds.length > 1 && `${kinds.map(([k, n]) => `${n} ${t(`kind.${k}`).toLowerCase()}`).join(", ")} · `}
             <span className="num">{bytes(total)}</span>
@@ -108,7 +117,12 @@ function Dropped() {
           const Glyph = iconOf(spec.id, spec.category);
           return (
             <li key={`${s.tool}${s.reason ?? ""}`}>
-              <button type="button" className="tool-open idea" autoFocus={s === main} onClick={() => open(s.tool, s.params)}>
+              <button
+                type="button"
+                className="tool-open idea"
+                autoFocus={s === main}
+                onClick={() => open(s.tool, s.params)}
+              >
                 <Glyph size={20} />
                 <span className="tool-text">
                   <span className="tool-name">{toolName(s.tool)}</span>
@@ -162,7 +176,17 @@ export function Home() {
           {recent.length ? (
             <ToolList tools={recent} label={t("ui.recent")} />
           ) : (
-            <ToolList tools={pick(["image.compress", "pdf.merge", "video.convert", "dev.json", "general.qr", "files.duplicates"])} label={t("ui.start_with")} />
+            <ToolList
+              tools={pick([
+                "image.compress",
+                "pdf.merge",
+                "video.convert",
+                "dev.json",
+                "general.qr",
+                "files.duplicates",
+              ])}
+              label={t("ui.start_with")}
+            />
           )}
         </section>
         <section>

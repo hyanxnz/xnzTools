@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { toast, toastError, useToolState } from "@/app/store";
 import { clock } from "@/lib/format";
-import { call, fileUrl, ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { call, fileUrl, ipc } from "@/lib/ipc";
 import { Button, IconButton, Select } from "@/ui";
 import { reveal } from "@/workbench/FileTable";
 import { baseName } from "@/workbench/Pieces";
@@ -14,17 +14,26 @@ const r = (s: string) => t(`audio.record.r.${s}`);
 const BARS = 120;
 
 /** Outside the screen, because recording goes on when the user looks at something else. */
-const useRec = create<{ state: "idle" | "recording" | "paused"; seconds: number; levels: number[] }>(() => ({ state: "idle", seconds: 0, levels: [] }));
+const useRec = create<{ state: "idle" | "recording" | "paused"; seconds: number; levels: number[] }>(() => ({
+  state: "idle",
+  seconds: 0,
+  levels: [],
+}));
 let timer = 0;
 
 export default function Recorder() {
   const [{ device, last }, set] = useToolState("audio.record", { device: "", last: null as RecordStopResult | null });
   const [devices, setDevices] = useState<RecordDevicesResult["devices"] | null>(null);
   const { state, seconds, levels } = useRec();
-  const load = () => void call<RecordDevicesResult>("record.devices", {}).then((x) => setDevices(x.devices)).catch(toastError);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once on opening
+  const load = () =>
+    void call<RecordDevicesResult>("record.devices", {})
+      .then((x) => setDevices(x.devices))
+      .catch(toastError);
   useEffect(load, []);
-  const now = devices?.find((d) => d.id === device) ?? devices?.find((d) => d.default && d.source === "microphone") ?? devices?.[0];
+  const now =
+    devices?.find((d) => d.id === device) ??
+    devices?.find((d) => d.default && d.source === "microphone") ??
+    devices?.[0];
 
   const stop = async () => {
     clearInterval(timer);
@@ -52,7 +61,10 @@ export default function Recorder() {
       try {
         const l = await call<RecordLevelResult>("record.level", {});
         if (l.state === "ended") return void stop();
-        useRec.setState((s) => ({ seconds: l.seconds, levels: l.state === "recording" ? [...s.levels, l.peak].slice(-BARS) : s.levels }));
+        useRec.setState((s) => ({
+          seconds: l.seconds,
+          levels: l.state === "recording" ? [...s.levels, l.peak].slice(-BARS) : s.levels,
+        }));
       } catch {
         clearInterval(timer);
       }
@@ -79,7 +91,12 @@ export default function Recorder() {
       {state === "idle" && (
         <div className="row" style={{ width: "min(460px, 100%)" }}>
           <div className="grow">
-            <Select label={r("device")} value={now?.id ?? ""} options={(devices ?? []).map((d) => ({ value: d.id, label: named(d) }))} onChange={(v) => set({ device: v })} />
+            <Select
+              label={r("device")}
+              value={now?.id ?? ""}
+              options={(devices ?? []).map((d) => ({ value: d.id, label: named(d) }))}
+              onChange={(v) => set({ device: v })}
+            />
           </div>
           <IconButton label={t("ui.refresh")} icon={<ArrowClockwise size={15} />} onClick={load} />
         </div>
@@ -89,14 +106,19 @@ export default function Recorder() {
           const v = levels[levels.length - BARS + i] ?? 0;
           // Loudness is perceived in decibels: -60 dB is an empty bar.
           const h = v > 0.001 ? 1 + Math.log10(v) / 3 : 0;
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed bars
           return <i key={i} style={{ height: `${Math.max(1, h * 100)}%` }} />;
         })}
       </div>
       <output className="timer-face mono small">{clock(state === "idle" ? (last?.seconds ?? 0) : seconds)}</output>
       <div className="row">
         {state === "idle" ? (
-          <Button variant="primary" className="run" disabled={!now} icon={<Record size={16} weight="fill" />} onClick={start}>
+          <Button
+            variant="primary"
+            className="run"
+            disabled={!now}
+            icon={<Record size={16} weight="fill" />}
+            onClick={start}
+          >
             {t("audio.record.s.start")}
           </Button>
         ) : (
@@ -116,7 +138,11 @@ export default function Recorder() {
           <span className="ellipsis grow">{baseName(last.path)}</span>
           {/* biome-ignore lint/a11y/useMediaCaption: the user's own recording */}
           <audio controls src={fileUrl(last.path)} />
-          <IconButton label={t("ui.show_in_folder")} icon={<FolderOpen size={15} />} onClick={() => reveal(last.path)} />
+          <IconButton
+            label={t("ui.show_in_folder")}
+            icon={<FolderOpen size={15} />}
+            onClick={() => reveal(last.path)}
+          />
         </div>
       )}
     </div>

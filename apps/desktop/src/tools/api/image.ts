@@ -60,11 +60,11 @@ export type PlatformsResult = Platform[];
 /** Report of the `image.metadata` tool. */
 export interface ImageMetadataReport {
   /** Titles are `image.metadata.r.<key>`. Empty groups are left out. */
-  groups: { key: 'file' | 'camera' | 'exposure' | 'other'; rows: ImageMetadataRow[] }[];
+  groups: { key: "file" | "camera" | "exposure" | "other"; rows: ImageMetadataRow[] }[];
   /** Decimal degrees. */
   gps?: { lat: number; lon: number };
   /** Texts are `image.metadata.r.warn_<code>`. */
-  warnings: ('location' | 'serial' | 'author' | 'thumbnail' | 'ai_prompt' | 'text')[];
+  warnings: ("location" | "serial" | "author" | "thumbnail" | "ai_prompt" | "text")[];
 }
 export interface ImageMetadataRow {
   /** Key of `image.metadata.r.<label>`; in the `other` group, a tag name to show as it is. */

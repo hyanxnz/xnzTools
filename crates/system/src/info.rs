@@ -192,7 +192,9 @@ mod os {
         let Ok(factory) = (unsafe { CreateDXGIFactory1::<IDXGIFactory1>() }) else { return out };
         for i in 0..16 {
             let Ok(desc) = (unsafe { factory.EnumAdapters1(i).and_then(|a| a.GetDesc1()) }) else { break };
-            let id = (desc.AdapterLuid.HighPart, desc.AdapterLuid.LowPart);
+            // Virtual displays (remote desktop tools) expose the real card again under another LUID,
+            // so the card is told apart by its hardware ids.
+            let id = (desc.VendorId, desc.DeviceId, desc.SubSysId, desc.Revision);
             if desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 != 0 || seen.contains(&id) {
                 continue;
             }

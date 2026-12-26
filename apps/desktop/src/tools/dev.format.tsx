@@ -1,6 +1,5 @@
 import type { Plugin } from "prettier";
-import { useEffect, useState } from "react";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useToolState } from "@/app/store";
 import { t } from "@/lib/i18n";
 import type { Diagnostic } from "@/lib/types";
@@ -16,19 +15,41 @@ const css: Load[] = [() => import("prettier/plugins/postcss")];
 /** Only the plugins a language needs are loaded. */
 const LANGS: Record<string, { label: string; parser: string; plugins: Load[]; editor?: string }> = {
   js: { label: "JavaScript / JSX", parser: "babel", plugins: js },
-  ts: { label: "TypeScript / TSX", parser: "typescript", plugins: [() => import("prettier/plugins/typescript"), js[1]!] },
+  ts: {
+    label: "TypeScript / TSX",
+    parser: "typescript",
+    plugins: [() => import("prettier/plugins/typescript"), js[1]!],
+  },
   css: { label: "CSS", parser: "css", plugins: css },
   scss: { label: "SCSS", parser: "scss", plugins: css },
   less: { label: "Less", parser: "less", plugins: css },
-  html: { label: "HTML", parser: "html", plugins: [() => import("prettier/plugins/html"), ...js, ...css], editor: "html" },
+  html: {
+    label: "HTML",
+    parser: "html",
+    plugins: [() => import("prettier/plugins/html"), ...js, ...css],
+    editor: "html",
+  },
   vue: { label: "Vue", parser: "vue", plugins: [() => import("prettier/plugins/html"), ...js, ...css], editor: "html" },
-  markdown: { label: "Markdown", parser: "markdown", plugins: [() => import("prettier/plugins/markdown")], editor: "markdown" },
+  markdown: {
+    label: "Markdown",
+    parser: "markdown",
+    plugins: [() => import("prettier/plugins/markdown")],
+    editor: "markdown",
+  },
   yaml: { label: "YAML", parser: "yaml", plugins: [() => import("prettier/plugins/yaml")], editor: "yaml" },
   graphql: { label: "GraphQL", parser: "graphql", plugins: [() => import("prettier/plugins/graphql")] },
 };
 
 export default function Format() {
-  const [s, set] = useToolState("dev.format", { input: "", lang: "js", width: 100, indent: 2, tabs: false, semi: true, single: false });
+  const [s, set] = useToolState("dev.format", {
+    input: "",
+    lang: "js",
+    width: 100,
+    indent: 2,
+    tabs: false,
+    semi: true,
+    single: false,
+  });
   const [out, setOut] = useState("");
   const [bad, setBad] = useState<Diagnostic[]>([]);
   const lang = LANGS[s.lang]!;
@@ -43,7 +64,15 @@ export default function Format() {
       const mods = await Promise.all(lang.plugins.map((f) => f()));
       const plugins = mods.map((m) => ((m as { default?: Plugin }).default ?? m) as Plugin);
       try {
-        const text = await format(s.input, { parser: lang.parser, plugins, printWidth: s.width, tabWidth: s.indent, useTabs: s.tabs, semi: s.semi, singleQuote: s.single });
+        const text = await format(s.input, {
+          parser: lang.parser,
+          plugins,
+          printWidth: s.width,
+          tabWidth: s.indent,
+          useTabs: s.tabs,
+          semi: s.semi,
+          singleQuote: s.single,
+        });
         if (!live) return;
         setOut(text);
         setBad([]);
@@ -51,7 +80,13 @@ export default function Format() {
         if (!live) return;
         const err = e as Error & { loc?: { start?: { line: number; column: number } } };
         setOut("");
-        setBad([{ line: err.loc?.start?.line ?? 1, column: err.loc?.start?.column ?? 1, message: err.message.split("\n")[0]!.replace(/\s*\(\d+:\d+\)$/, "") }]);
+        setBad([
+          {
+            line: err.loc?.start?.line ?? 1,
+            column: err.loc?.start?.column ?? 1,
+            message: err.message.split("\n")[0]!.replace(/\s*\(\d+:\d+\)$/, ""),
+          },
+        ]);
       }
     }, 250);
     return () => {
@@ -63,12 +98,46 @@ export default function Format() {
   return (
     <div className="text-bench">
       <div className="param-strip">
-        <Field label={k("language")}>{({ id }) => <Select id={id} value={s.lang} onChange={(v) => set({ lang: v })} options={Object.entries(LANGS).map(([value, l]) => ({ value, label: l.label }))} />}</Field>
-        <Field label={t("p.indent")}>{({ id }) => <Num id={id} value={s.indent} min={1} max={8} width={64} onChange={(v) => set({ indent: Math.trunc(v) })} />}</Field>
-        <Field label={k("width")}>{({ id }) => <Num id={id} value={s.width} min={40} max={400} width={72} onChange={(v) => set({ width: Math.trunc(v) })} />}</Field>
-        <Field label={k("tabs")} inline>{({ id }) => <Switch checked={s.tabs} labelledBy={`${id}-l`} onChange={(v) => set({ tabs: v })} />}</Field>
-        {isJs && <Field label={k("semi")} inline>{({ id }) => <Switch checked={s.semi} labelledBy={`${id}-l`} onChange={(v) => set({ semi: v })} />}</Field>}
-        {isJs && <Field label={k("single")} inline>{({ id }) => <Switch checked={s.single} labelledBy={`${id}-l`} onChange={(v) => set({ single: v })} />}</Field>}
+        <Field label={k("language")}>
+          {({ id }) => (
+            <Select
+              id={id}
+              value={s.lang}
+              onChange={(v) => set({ lang: v })}
+              options={Object.entries(LANGS).map(([value, l]) => ({ value, label: l.label }))}
+            />
+          )}
+        </Field>
+        <Field label={t("p.indent")}>
+          {({ id }) => (
+            <Num id={id} value={s.indent} min={1} max={8} width={64} onChange={(v) => set({ indent: Math.trunc(v) })} />
+          )}
+        </Field>
+        <Field label={k("width")}>
+          {({ id }) => (
+            <Num
+              id={id}
+              value={s.width}
+              min={40}
+              max={400}
+              width={72}
+              onChange={(v) => set({ width: Math.trunc(v) })}
+            />
+          )}
+        </Field>
+        <Field label={k("tabs")} inline>
+          {({ id }) => <Switch checked={s.tabs} labelledBy={`${id}-l`} onChange={(v) => set({ tabs: v })} />}
+        </Field>
+        {isJs && (
+          <Field label={k("semi")} inline>
+            {({ id }) => <Switch checked={s.semi} labelledBy={`${id}-l`} onChange={(v) => set({ semi: v })} />}
+          </Field>
+        )}
+        {isJs && (
+          <Field label={k("single")} inline>
+            {({ id }) => <Switch checked={s.single} labelledBy={`${id}-l`} onChange={(v) => set({ single: v })} />}
+          </Field>
+        )}
       </div>
       <div className="panes">
         <section className="pane">
@@ -76,7 +145,15 @@ export default function Format() {
             <h3>{t("ui.input")}</h3>
           </header>
           <Suspense>
-            <Editor value={s.input} onChange={(input) => set({ input })} lang={lang.editor} label={t("ui.input")} placeholder={t("ui.type_or_paste")} diagnostics={bad} autoFocus />
+            <Editor
+              value={s.input}
+              onChange={(input) => set({ input })}
+              lang={lang.editor}
+              label={t("ui.input")}
+              placeholder={t("ui.type_or_paste")}
+              diagnostics={bad}
+              autoFocus
+            />
           </Suspense>
           {bad[0] && (
             <p className="diagnostics err-text" role="alert">

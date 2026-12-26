@@ -1,8 +1,8 @@
 import { FolderOpen, Stop } from "@phosphor-icons/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useRef } from "react";
-import { ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import type { FileEntry, FileKind } from "@/lib/types";
 import { Button } from "@/ui";
 
@@ -14,11 +14,21 @@ export const entryOf = (path: string, kind: FileKind = "any"): FileEntry => {
   return { path, name, dir: dirName(path), ext: /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? "", size: 0, kind };
 };
 /** `path` as seen from `root`. */
-export const relative = (path: string, root: string) => (path.toLowerCase().startsWith(root.toLowerCase()) ? path.slice(root.length).replace(/^[\\/]+/, "") || baseName(path) : path);
-export const dateTime = (ms: number | null, lang: string) => (ms === null ? "" : new Date(ms).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" }));
+export const relative = (path: string, root: string) =>
+  path.toLowerCase().startsWith(root.toLowerCase())
+    ? path.slice(root.length).replace(/^[\\/]+/, "") || baseName(path)
+    : path;
+export const dateTime = (ms: number | null, lang: string) =>
+  ms === null ? "" : new Date(ms).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" });
 
 /** Only the rows on screen exist, so a hundred thousand of them scroll as well as ten. */
-export function Rows<T>({ items, height = 32, row, label, className = "" }: {
+export function Rows<T>({
+  items,
+  height = 32,
+  row,
+  label,
+  className = "",
+}: {
   items: T[];
   height?: number | ((item: T) => number);
   row: (item: T, index: number) => ReactNode;
@@ -36,7 +46,12 @@ export function Rows<T>({ items, height = 32, row, label, className = "" }: {
     <div ref={box} className={`rows scroll ${className}`} role="list" aria-label={label}>
       <div style={{ height: v.getTotalSize(), position: "relative" }}>
         {v.getVirtualItems().map((r) => (
-          <div key={r.key} role="listitem" className="v-row" style={{ height: r.size, transform: `translateY(${r.start}px)` }}>
+          <div
+            key={r.key}
+            role="listitem"
+            className="v-row"
+            style={{ height: r.size, transform: `translateY(${r.start}px)` }}
+          >
             {row(items[r.index]!, r.index)}
           </div>
         ))}
@@ -46,7 +61,13 @@ export function Rows<T>({ items, height = 32, row, label, className = "" }: {
 }
 
 /** One file or folder, chosen or dropped. */
-export function PathField({ value, onChange, label, folder, kinds = [] }: {
+export function PathField({
+  value,
+  onChange,
+  label,
+  folder,
+  kinds = [],
+}: {
   value: string;
   onChange: (path: string) => void;
   label: string;
@@ -60,7 +81,13 @@ export function PathField({ value, onChange, label, folder, kinds = [] }: {
   return (
     <div className="stack path-field" style={{ gap: 5 }}>
       <span className="field-label">{label}</span>
-      <button type="button" className="input path-button" aria-label={`${label}: ${value || t("ui.choose")}`} data-tip={value || undefined} onClick={pick}>
+      <button
+        type="button"
+        className="input path-button"
+        aria-label={`${label}: ${value || t("ui.choose")}`}
+        data-tip={value || undefined}
+        onClick={pick}
+      >
         <FolderOpen size={15} />
         <span className={`ellipsis grow ${value ? "" : "faint"}`}>{value ? baseName(value) : t("ui.choose")}</span>
         {value && <span className="faint ellipsis path-dir">{dirName(value)}</span>}
@@ -84,8 +111,27 @@ export function Working({ text, value, onCancel }: { text: string; value?: numbe
   );
 }
 
-export function Check({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return <input type="checkbox" className="check-box" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />;
+export function Check({
+  checked,
+  onChange,
+  label,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <input
+      type="checkbox"
+      className="check-box"
+      aria-label={label}
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.checked)}
+    />
+  );
 }
 
 /** Result area before there is a result. */

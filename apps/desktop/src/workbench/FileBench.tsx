@@ -4,8 +4,8 @@ import { keyOf } from "@/app/commands";
 import { jobProgress, runJob, undoJob, useJob } from "@/app/jobs";
 import { addFiles, patchBench, toast, toastError, useBench } from "@/app/store";
 import { bytes, duration, percent } from "@/lib/format";
-import { fileUrl, ipc, thumbUrl, toError } from "@/lib/ipc";
 import { errorText, t, toolName } from "@/lib/i18n";
+import { fileUrl, ipc, thumbUrl, toError } from "@/lib/ipc";
 import type { AppError, FileEntry, ParamValues, Preview, Probe, ToolSpec } from "@/lib/types";
 import { Button, Callout, IconButton, Menu } from "@/ui";
 import { FileTable, reveal } from "./FileTable";
@@ -29,7 +29,10 @@ export function useProbe(file?: FileEntry): Probe | undefined {
   useEffect(() => {
     if (!file) return;
     let live = true;
-    void ipc.probe([file.path]).then(([data]) => live && setProbe({ path: file.path, data })).catch(() => {});
+    void ipc
+      .probe([file.path])
+      .then(([data]) => live && setProbe({ path: file.path, data }))
+      .catch(() => {});
     return () => {
       live = false;
     };
@@ -107,7 +110,9 @@ export function EmptyMat({ spec, extra }: { spec: ToolSpec; extra?: ReactNode })
     <div className="mat empty-mat">
       <div className="empty-body">
         <h2>{t(only ? "ui.drop_folder" : "ui.drop_here")}</h2>
-        <p className="dim">{kinds.length ? kinds.map((k) => t(`kind.${k}`)).join(", ") : t(only ? "kind.folder" : "kind.any")}</p>
+        <p className="dim">
+          {kinds.length ? kinds.map((k) => t(`kind.${k}`)).join(", ") : t(only ? "kind.folder" : "kind.any")}
+        </p>
         <div className="row" style={{ justifyContent: "center", marginTop: 14 }}>
           {!only && (
             <Button variant="primary" icon={<Plus size={15} />} onClick={pick} autoFocus>
@@ -125,7 +130,15 @@ export function EmptyMat({ spec, extra }: { spec: ToolSpec; extra?: ReactNode })
 }
 
 /** The screen of every file tool that doesn't bring its own. `Stage` replaces the preview area. */
-export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec; Stage?: (p: StageProps) => ReactNode; wide?: boolean }) {
+export function FileBench({
+  spec,
+  Stage = DefaultStage,
+  wide,
+}: {
+  spec: ToolSpec;
+  Stage?: (p: StageProps) => ReactNode;
+  wide?: boolean;
+}) {
   const { files, selected, params, output, job: jobId, error } = useBench(spec.id);
   const job = useJob(jobId);
   const ready = useRequirements(spec);
@@ -152,7 +165,6 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
   latest.current = run;
 
   // Inspecting is the whole point of a report tool: do it as soon as there is something to inspect.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the list or the options change
   useEffect(() => {
     if (report && files.length && !jobId && ready) void latest.current();
   }, [report, files, jobId, ready]);
@@ -169,7 +181,12 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
     if (f) next.splice(to, 0, f);
     patch({ files: next, job: null });
   };
-  const remove = (i: number) => patch({ files: files.filter((_, k) => k !== i), selected: Math.max(0, Math.min(selected, files.length - 2)), job: files.length === 1 ? null : jobId });
+  const remove = (i: number) =>
+    patch({
+      files: files.filter((_, k) => k !== i),
+      selected: Math.max(0, Math.min(selected, files.length - 2)),
+      job: files.length === 1 ? null : jobId,
+    });
   const total = useMemo(() => files.reduce((n, f) => n + f.size, 0), [files]);
 
   if (ready === false)
@@ -213,7 +230,12 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
                 small
                 variant="ghost"
                 icon={<SortAscending size={14} />}
-                onClick={() => patch({ files: [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), job: null })}
+                onClick={() =>
+                  patch({
+                    files: [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+                    job: null,
+                  })
+                }
               >
                 {t("ui.sort_name")}
               </Button>
@@ -222,7 +244,12 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
               label={t("ui.add")}
               icon={<Plus size={15} />}
               items={[
-                { label: t("ui.choose_files"), icon: <Plus size={15} />, onClick: async () => addFiles(spec.id, await ipc.pickFiles(spec.accepts.filter((k) => k !== "any" && k !== "folder"))) },
+                {
+                  label: t("ui.choose_files"),
+                  icon: <Plus size={15} />,
+                  onClick: async () =>
+                    addFiles(spec.id, await ipc.pickFiles(spec.accepts.filter((k) => k !== "any" && k !== "folder"))),
+                },
                 {
                   label: t("ui.choose_folder"),
                   icon: <FolderPlus size={15} />,
@@ -233,9 +260,21 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
                 },
               ]}
             />
-            <IconButton label={t("ui.clear_list")} icon={<Trash size={15} />} disabled={running} onClick={() => patch({ files: [], selected: 0, job: null, error: null })} />
+            <IconButton
+              label={t("ui.clear_list")}
+              icon={<Trash size={15} />}
+              disabled={running}
+              onClick={() => patch({ files: [], selected: 0, job: null, error: null })}
+            />
           </div>
-          <FileTable files={files} selected={Math.min(selected, files.length - 1)} onSelect={(i) => patch({ selected: i })} onRemove={remove} onMove={collect ? move : undefined} job={job} />
+          <FileTable
+            files={files}
+            selected={Math.min(selected, files.length - 1)}
+            onSelect={(i) => patch({ selected: i })}
+            onRemove={remove}
+            onMove={collect ? move : undefined}
+            job={job}
+          />
         </div>
       </div>
       {!report && (
@@ -267,7 +306,12 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
                   small
                   variant="ghost"
                   icon={<ArrowCounterClockwise size={14} />}
-                  onClick={() => jobId && undoJob(jobId).then((n) => toast(t("ui.undone", { n }))).catch(toastError)}
+                  onClick={() =>
+                    jobId &&
+                    undoJob(jobId)
+                      .then((n) => toast(t("ui.undone", { n })))
+                      .catch(toastError)
+                  }
                 >
                   {t("ui.undo")}
                 </Button>
@@ -287,7 +331,13 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
               </Button>
             </>
           ) : (
-            <Button variant="primary" className="run" disabled={!enough || ready !== true} onClick={run} data-tip={keyOf("run")}>
+            <Button
+              variant="primary"
+              className="run"
+              disabled={!enough || ready !== true}
+              onClick={run}
+              data-tip={keyOf("run")}
+            >
               {enough ? label : t("ui.needs_n", { n: spec.min_inputs })}
             </Button>
           )}

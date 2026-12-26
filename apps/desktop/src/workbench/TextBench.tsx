@@ -1,23 +1,39 @@
-import { ArrowsClockwise, ArrowsDownUp, ClipboardText, FloppyDisk, FolderOpen, TextAlignLeft, WarningCircle } from "@phosphor-icons/react";
+import {
+  ArrowsClockwise,
+  ArrowsDownUp,
+  ClipboardText,
+  FloppyDisk,
+  FolderOpen,
+  TextAlignLeft,
+  WarningCircle,
+} from "@phosphor-icons/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { patchBench, toast, toastError, useBench, useToolState } from "@/app/store";
 import { bytes } from "@/lib/format";
-import { call, ipc, toError } from "@/lib/ipc";
 import { errorText, t, tAny } from "@/lib/i18n";
+import { call, ipc, toError } from "@/lib/ipc";
 import type { AppError, Fact, TextOut, ToolSpec } from "@/lib/types";
 import { Button, Callout, CopyButton, IconButton } from "@/ui";
 import { ParamFields, PresetMenu } from "./ParamPanel";
 
 const Editor = lazy(() => import("@/ui/Editor"));
 const EMPTY: TextOut = { text: "", lang: null, facts: [], diagnostics: [] };
-const EXT: Record<string, string> = { json: "json", xml: "xml", yaml: "yaml", toml: "toml", sql: "sql", markdown: "md", html: "html", csv: "csv" };
+const EXT: Record<string, string> = {
+  json: "json",
+  xml: "xml",
+  yaml: "yaml",
+  toml: "toml",
+  sql: "sql",
+  markdown: "md",
+  html: "html",
+  csv: "csv",
+};
 
 export function Facts({ tool, facts, big }: { tool: string; facts: Fact[]; big?: boolean }) {
   if (!facts.length) return null;
   return (
     <dl className={`facts scroll ${big ? "big" : ""}`}>
       {facts.map((f, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: keys may repeat (e.g. next runs) and order is fixed
         <div key={i} className="report-row">
           <dt className="dim">{tAny([`${tool}.f.${f.key}`, `fact.${f.key}`], f.key)}</dt>
           <dd className="selectable mono">{f.value}</dd>
@@ -68,9 +84,16 @@ export function TextBench({ spec }: { spec: ToolSpec }) {
 
   const open = async () => {
     const [f] = await ipc.pickFiles(["text"], false);
-    if (f) await ipc.readText(f).then((text) => setInput({ input: text })).catch(toastError);
+    if (f)
+      await ipc
+        .readText(f)
+        .then((text) => setInput({ input: text }))
+        .catch(toastError);
   };
-  const paste = () => call<{ text?: string }>("clipboard.read", {}).then((c) => c.text && setInput({ input: c.text })).catch(toastError);
+  const paste = () =>
+    call<{ text?: string }>("clipboard.read", {})
+      .then((c) => c.text && setInput({ input: c.text }))
+      .catch(toastError);
   const save = async () => {
     const path = await ipc.pickSave(`${spec.id.split(".")[1]}.${EXT[out.lang ?? ""] ?? "txt"}`);
     if (path) await ipc.saveText(path, out.text).then(() => toast(t("ui.saved")), toastError);
@@ -82,7 +105,12 @@ export function TextBench({ spec }: { spec: ToolSpec }) {
     <div className={`text-bench ${generator ? "generator" : ""}`}>
       {spec.params.length > 0 && (
         <div className="param-strip">
-          <ParamFields spec={spec} values={params} onChange={(p) => patchBench(spec.id, { params: { ...params, ...p }, error: null })} error={error} />
+          <ParamFields
+            spec={spec}
+            values={params}
+            onChange={(p) => patchBench(spec.id, { params: { ...params, ...p }, error: null })}
+            error={error}
+          />
           <div className="strip-end">
             <PresetMenu spec={spec} params={params} onApply={(p) => patchBench(spec.id, { params: p, error: null })} />
           </div>
@@ -98,16 +126,35 @@ export function TextBench({ spec }: { spec: ToolSpec }) {
               </span>
               <IconButton small label={t("ui.paste")} icon={<ClipboardText size={15} />} onClick={paste} />
               <IconButton small label={t("ui.open_file")} icon={<FolderOpen size={15} />} onClick={open} />
-              <IconButton small label={t("ui.use_output")} icon={<ArrowsDownUp size={15} />} disabled={!out.text} onClick={() => setInput({ input: out.text })} />
+              <IconButton
+                small
+                label={t("ui.use_output")}
+                icon={<ArrowsDownUp size={15} />}
+                disabled={!out.text}
+                onClick={() => setInput({ input: out.text })}
+              />
             </header>
             <Suspense>
-              <Editor key={spec.id} value={input} onChange={(v) => setInput({ input: v })} lang={spec.id.split(".")[1]} label={t("ui.input")} placeholder={t("ui.type_or_paste")} diagnostics={out.diagnostics} autoFocus />
+              <Editor
+                key={spec.id}
+                value={input}
+                onChange={(v) => setInput({ input: v })}
+                lang={spec.id.split(".")[1]}
+                label={t("ui.input")}
+                placeholder={t("ui.type_or_paste")}
+                diagnostics={out.diagnostics}
+                autoFocus
+              />
             </Suspense>
             {out.diagnostics.length > 0 && (
               <ul className="diagnostics scroll" aria-live="polite">
                 {out.diagnostics.slice(0, 50).map((d) => (
                   <li key={`${d.line}:${d.column}:${d.message}`}>
-                    <button type="button" className="menu-item" onClick={() => import("@/ui/Editor").then((m) => m.jumpTo(pane.current, d))}>
+                    <button
+                      type="button"
+                      className="menu-item"
+                      onClick={() => import("@/ui/Editor").then((m) => m.jumpTo(pane.current, d))}
+                    >
                       <WarningCircle size={14} color="var(--err)" />
                       <span className="num faint">
                         {d.line}:{d.column}

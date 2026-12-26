@@ -36,7 +36,13 @@ export function ToolView({ id }: { id: string }) {
       </header>
       <div className="view-body">
         <Suspense fallback={<div className="grow" />}>
-          {Screen ? <Screen key={id} spec={spec} /> : spec.surface === "text" ? <TextBench key={id} spec={spec} /> : <FileBench key={id} spec={spec} />}
+          {Screen ? (
+            <Screen key={id} spec={spec} />
+          ) : spec.surface === "text" ? (
+            <TextBench key={id} spec={spec} />
+          ) : (
+            <FileBench key={id} spec={spec} />
+          )}
         </Suspense>
       </div>
     </div>

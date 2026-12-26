@@ -26,11 +26,33 @@ export default function Color() {
     <Split
       controls={
         <>
-          <Field label={t("design.color.s.any")} hint={t("design.color.s.any_hint")} error={value.trim() && !c ? t("design.color.s.unknown") : undefined}>
-            {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} className="input mono" spellCheck={false} value={value} aria-invalid={!c} onChange={(e) => set({ value: e.target.value })} />}
+          <Field
+            label={t("design.color.s.any")}
+            hint={t("design.color.s.any_hint")}
+            error={value.trim() && !c ? t("design.color.s.unknown") : undefined}
+          >
+            {({ id, describedBy }) => (
+              <input
+                id={id}
+                aria-describedby={describedBy}
+                className="input mono"
+                spellCheck={false}
+                value={value}
+                aria-invalid={!c}
+                onChange={(e) => set({ value: e.target.value })}
+              />
+            )}
           </Field>
-          <Field label={t("p.color")}>{({ id }) => <ColorField id={id} value={c ? toHex(c) : "#000000"} onChange={(v) => set({ value: v })} />}</Field>
-          <Button icon={<Eyedropper size={15} />} onClick={async () => { const hex = await pickFromScreen(); if (hex) set({ value: hex }); }}>
+          <Field label={t("p.color")}>
+            {({ id }) => <ColorField id={id} value={c ? toHex(c) : "#000000"} onChange={(v) => set({ value: v })} />}
+          </Field>
+          <Button
+            icon={<Eyedropper size={15} />}
+            onClick={async () => {
+              const hex = await pickFromScreen();
+              if (hex) set({ value: hex });
+            }}
+          >
             {t("design.color.s.screen")}
           </Button>
         </>

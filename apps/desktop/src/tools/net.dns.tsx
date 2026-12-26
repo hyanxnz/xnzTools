@@ -10,26 +10,64 @@ const r = (s: string) => t(`net.dns.r.${s}`);
 const TYPES = ["", "A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "SRV", "CAA", "PTR"];
 
 const empty = (a: DnsAnswer) =>
-  a.error ? errorText(a.error) : a.rcode === "NXDOMAIN" ? r("nxdomain") : a.rcode === "SERVFAIL" ? r("servfail") : a.rcode === "REFUSED" ? r("refused") : r("no_records");
+  a.error
+    ? errorText(a.error)
+    : a.rcode === "NXDOMAIN"
+      ? r("nxdomain")
+      : a.rcode === "SERVFAIL"
+        ? r("servfail")
+        : a.rcode === "REFUSED"
+          ? r("refused")
+          : r("no_records");
 
 export default function Dns() {
-  const [{ name, type, server, custom, answers }, set] = useToolState("net.dns", { name: "", type: "", server: "system", custom: "", answers: [] as DnsAnswer[] });
+  const [{ name, type, server, custom, answers }, set] = useToolState("net.dns", {
+    name: "",
+    type: "",
+    server: "system",
+    custom: "",
+    answers: [] as DnsAnswer[],
+  });
   const task = useTask<NetDnsProgress>("net.dns");
   const run = async () => {
     set({ answers: [] });
-    const x = await task.run<NetDnsResult>("net.dns", { name: name.trim(), types: type ? [type] : [], server: server === "custom" ? custom.trim() : server });
+    const x = await task.run<NetDnsResult>("net.dns", {
+      name: name.trim(),
+      types: type ? [type] : [],
+      server: server === "custom" ? custom.trim() : server,
+    });
     if (x) set({ answers: x.answers });
   };
   const missing = answers.some((a) => a.rcode === "NXDOMAIN");
   // Asking for every usual type leaves several empty; only a single chosen type needs to say so.
-  const shown = missing ? answers.slice(0, 1) : answers.filter((a) => a.records.length || a.error || answers.length === 1);
+  const shown = missing
+    ? answers.slice(0, 1)
+    : answers.filter((a) => a.records.length || a.error || answers.length === 1);
   return (
     <div className="screen scroll">
-      <NetBar label={t("net.dns.s.run")} run={run} running={task.running} cancel={task.cancel} disabled={!name.trim() || (server === "custom" && !custom.trim())}>
-        {/* biome-ignore lint/a11y/noAutofocus: the first thing to fill */}
-        <input autoFocus className="input grow" spellCheck={false} value={name} placeholder="example.com" aria-label={r("name")} onChange={(e) => set({ name: e.target.value })} />
+      <NetBar
+        label={t("net.dns.s.run")}
+        run={run}
+        running={task.running}
+        cancel={task.cancel}
+        disabled={!name.trim() || (server === "custom" && !custom.trim())}
+      >
+        <input
+          autoFocus
+          className="input grow"
+          spellCheck={false}
+          value={name}
+          placeholder="example.com"
+          aria-label={r("name")}
+          onChange={(e) => set({ name: e.target.value })}
+        />
         <div style={{ width: 110 }}>
-          <Select label={r("type")} value={type} options={TYPES.map((v) => ({ value: v, label: v || t("net.dns.s.usual") }))} onChange={(v) => set({ type: v })} />
+          <Select
+            label={r("type")}
+            value={type}
+            options={TYPES.map((v) => ({ value: v, label: v || t("net.dns.s.usual") }))}
+            onChange={(v) => set({ type: v })}
+          />
         </div>
         <div style={{ width: 180 }}>
           <Select
@@ -45,17 +83,27 @@ export default function Dns() {
             onChange={(v) => set({ server: v })}
           />
         </div>
-        {server === "custom" && <input className="input mono" style={{ width: 150 }} spellCheck={false} placeholder="192.168.0.1:53" aria-label={r("server_custom")} value={custom} onChange={(e) => set({ custom: e.target.value })} />}
+        {server === "custom" && (
+          <input
+            className="input mono"
+            style={{ width: 150 }}
+            spellCheck={false}
+            placeholder="192.168.0.1:53"
+            aria-label={r("server_custom")}
+            value={custom}
+            onChange={(e) => set({ custom: e.target.value })}
+          />
+        )}
       </NetBar>
       {shown.map((a) => (
         <section key={a.type}>
           <h3>
-            {a.type} {a.ms !== null && <span className="faint num">{duration(a.ms)}</span>} {a.authoritative && <span className="tag">{r("authoritative")}</span>}
+            {a.type} {a.ms !== null && <span className="faint num">{duration(a.ms)}</span>}{" "}
+            {a.authoritative && <span className="tag">{r("authoritative")}</span>}
           </h3>
           {a.records.length ? (
             <ul>
               {a.records.map((x, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: servers may repeat records
                 <li key={i} className="record">
                   {x.type !== a.type && <span className="faint">{x.type}</span>}
                   {x.priority !== undefined && <span className="num dim">{x.priority}</span>}

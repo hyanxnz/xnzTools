@@ -1,6 +1,18 @@
-import { call, ipc } from "@/lib/ipc";
 import { getLang, t } from "@/lib/i18n";
-import { addFiles, addWorkflowFiles, go, goBack, goForward, receive, toast, toastError, toggleFavorite, updateSettings, useApp } from "./store";
+import { call, ipc } from "@/lib/ipc";
+import {
+  addFiles,
+  addWorkflowFiles,
+  go,
+  goBack,
+  goForward,
+  receive,
+  toast,
+  toastError,
+  toggleFavorite,
+  updateSettings,
+  useApp,
+} from "./store";
 
 export interface Command {
   id: string;
@@ -74,7 +86,9 @@ export function comboOf(e: KeyboardEvent): string | null {
   if (["Control", "Shift", "Alt", "Meta", "AltGraph", "Dead"].includes(e.key)) return null;
   const phys = /^(?:Key|Digit)(.)$/.exec(e.code)?.[1];
   const key = phys ?? (e.code === "Comma" ? "," : e.code === "Period" ? "." : e.code === "Space" ? "Space" : e.key);
-  return [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Super", key].filter(Boolean).join("+");
+  return [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Super", key]
+    .filter(Boolean)
+    .join("+");
 }
 
 const ARROWS: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Super: "Win" };

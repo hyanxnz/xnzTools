@@ -1,6 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { ipc, onJobEvents } from "@/lib/ipc";
-import type { AppError, InputItem, JobEvent, JobSummary, Note, OutFile, OutputOptions, ParamValues, Workflow } from "@/lib/types";
+import type {
+  AppError,
+  InputItem,
+  JobEvent,
+  JobSummary,
+  Note,
+  OutFile,
+  OutputOptions,
+  ParamValues,
+  Workflow,
+} from "@/lib/types";
 
 export interface ItemState {
   status: "waiting" | "running" | "done" | "skipped" | "failed";
@@ -39,13 +49,19 @@ function bump() {
 }
 /** Re-renders at most once per animation frame, however many events arrive. */
 export const useJobs = () => {
-  useSyncExternalStore((f) => {
-    listeners.add(f);
-    return () => listeners.delete(f);
-  }, () => version);
+  useSyncExternalStore(
+    (f) => {
+      listeners.add(f);
+      return () => listeners.delete(f);
+    },
+    () => version,
+  );
   return jobs;
 };
-export const useJob = (id: number | null) => (useJobs(), id === null ? undefined : jobs.get(id));
+export const useJob = (id: number | null) => {
+  useJobs();
+  return id === null ? undefined : jobs.get(id);
+};
 
 const ensure = (id: number): Job => {
   let j = jobs.get(id);
@@ -68,7 +84,8 @@ function apply(e: JobEvent) {
     j.summary = e.summary;
     return;
   }
-  const it = (j.items[e.index] ??= waiting());
+  j.items[e.index] ??= waiting();
+  const it = j.items[e.index]!;
   switch (e.type) {
     case "item_started":
       // The collecting half of a workflow reports on item 0 again.
@@ -80,7 +97,15 @@ function apply(e: JobEvent) {
       it.progress = e.value;
       return;
     case "item_done":
-      Object.assign(it, { status: "done", progress: 1, outputs: e.outputs, bytesIn: e.bytes_in, ms: e.ms, report: e.report, note: e.note });
+      Object.assign(it, {
+        status: "done",
+        progress: 1,
+        outputs: e.outputs,
+        bytesIn: e.bytes_in,
+        ms: e.ms,
+        report: e.report,
+        note: e.note,
+      });
       break;
     case "item_skipped":
       it.status = "skipped";
@@ -123,11 +148,23 @@ function attach(id: number, paths: string[], title?: string): number {
 
 const inputs = (items: InputItem[]) => items.map(({ path, base }) => (base ? { path, base } : { path }));
 
-export async function runJob(tool: string, items: InputItem[], params: ParamValues, output: OutputOptions): Promise<number> {
-  return attach(await ipc.submit(tool, inputs(items), params, output), items.map((i) => i.path));
+export async function runJob(
+  tool: string,
+  items: InputItem[],
+  params: ParamValues,
+  output: OutputOptions,
+): Promise<number> {
+  return attach(
+    await ipc.submit(tool, inputs(items), params, output),
+    items.map((i) => i.path),
+  );
 }
 export async function runWorkflow(wf: Workflow, items: InputItem[]): Promise<number> {
-  return attach(await ipc.submitWorkflow(wf, inputs(items)), items.map((i) => i.path), wf.name);
+  return attach(
+    await ipc.submitWorkflow(wf, inputs(items)),
+    items.map((i) => i.path),
+    wf.name,
+  );
 }
 export async function undoJob(id: number): Promise<number> {
   const n = await ipc.undoJob(id);

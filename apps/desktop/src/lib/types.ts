@@ -1,16 +1,15 @@
 /** Mirrors of the Rust contract in `crates/core`. */
 
 export type Category =
-  | "image" | "video" | "audio" | "pdf" | "files" | "dev" | "text" | "design" | "network" | "general";
+  "image" | "video" | "audio" | "pdf" | "files" | "dev" | "text" | "design" | "network" | "general";
 export type FileKind =
-  | "image" | "svg" | "video" | "audio" | "pdf" | "archive" | "subtitle" | "font" | "text" | "folder" | "any";
+  "image" | "svg" | "video" | "audio" | "pdf" | "archive" | "subtitle" | "font" | "text" | "folder" | "any";
 export type ParamValue = string | number | boolean;
 export type ParamValues = Record<string, ParamValue>;
 
 export interface Param {
   key: string;
-  type:
-    | "bool" | "int" | "float" | "text" | "select" | "color" | "size" | "file" | "time" | "pages" | "password";
+  type: "bool" | "int" | "float" | "text" | "select" | "color" | "size" | "file" | "time" | "pages" | "password";
   default: ParamValue;
   when?: [string, ParamValue[]][];
   advanced: boolean;
@@ -108,8 +107,14 @@ export type JobEvent =
   | { type: "item_started"; job: number; index: number }
   | { type: "item_progress"; job: number; index: number; value: number }
   | {
-      type: "item_done"; job: number; index: number; outputs: OutFile[]; bytes_in: number; ms: number;
-      report: unknown; note: Note | null;
+      type: "item_done";
+      job: number;
+      index: number;
+      outputs: OutFile[];
+      bytes_in: number;
+      ms: number;
+      report: unknown;
+      note: Note | null;
     }
   | { type: "item_skipped"; job: number; index: number }
   | { type: "item_failed"; job: number; index: number; error: AppError }

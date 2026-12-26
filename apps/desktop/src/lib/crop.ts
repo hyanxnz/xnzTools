@@ -12,14 +12,20 @@ export function ratioArea(W: number, H: number, ratio: string, position: string)
   const wide = W * b > H * a;
   const w = Math.max(1, wide ? Math.round((H * a) / b) : W);
   const h = Math.max(1, wide ? H : Math.round((W * b) / a));
-  const at = (free: number, start: string, end: string) => (position.includes(start) ? 0 : position.includes(end) ? free : Math.floor(free / 2));
+  const at = (free: number, start: string, end: string) =>
+    position.includes(start) ? 0 : position.includes(end) ? free : Math.floor(free / 2);
   return { x: at(W - w, "left", "right"), y: at(H - h, "top", "bottom"), w, h };
 }
 
 /** Moves or resizes `from` by a pointer delta, staying inside the image. `ratio` (w/h) keeps proportions. */
 export function dragArea(from: Area, grip: Grip, dx: number, dy: number, W: number, H: number, ratio?: number): Area {
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-  if (grip === "move") return { ...from, x: Math.round(clamp(from.x + dx, 0, W - from.w)), y: Math.round(clamp(from.y + dy, 0, H - from.h)) };
+  if (grip === "move")
+    return {
+      ...from,
+      x: Math.round(clamp(from.x + dx, 0, W - from.w)),
+      y: Math.round(clamp(from.y + dy, 0, H - from.h)),
+    };
   let [l, t, r, b] = [from.x, from.y, from.x + from.w, from.y + from.h];
   if (grip.includes("w")) l = clamp(l + dx, 0, r - 1);
   if (grip.includes("e")) r = clamp(r + dx, l + 1, W);

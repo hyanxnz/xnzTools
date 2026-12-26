@@ -15,7 +15,11 @@ type Status = (typeof STATES)[number];
 
 export default function CompareFolders({ spec }: { spec: ToolSpec }) {
   const { files } = useBench(spec.id);
-  const [{ by, show, result }, set] = useToolState("files.compare_folders", { by: "size_date", show: ["different", "only_a", "only_b"] as Status[], result: null as CompareFoldersResult | null });
+  const [{ by, show, result }, set] = useToolState("files.compare_folders", {
+    by: "size_date",
+    show: ["different", "only_a", "only_b"] as Status[],
+    result: null as CompareFoldersResult | null,
+  });
   const task = useTask<CompareFoldersProgress>("files.compare_folders");
   const [a, b] = [files[0]?.path ?? "", files[1]?.path ?? ""];
   const put = (i: number, path: string) => {
@@ -31,19 +35,31 @@ export default function CompareFolders({ spec }: { spec: ToolSpec }) {
   };
   const rows = useMemo(() => result?.entries.filter((e) => show.includes(e.status)) ?? [], [result, show]);
   const p = task.progress;
-  const side = (size: number | null, at: number | null) => (size === null ? <span className="faint">–</span> : <span data-tip={dateTime(at, getLang())}>{bytes(size)}</span>);
+  const side = (size: number | null, at: number | null) =>
+    size === null ? <span className="faint">–</span> : <span data-tip={dateTime(at, getLang())}>{bytes(size)}</span>;
   return (
     <div className="split rev">
       <div className="split-main flush">
         {task.running ? (
-          <Working text={!p ? t("ui.working") : p.phase === "scan" ? t("ui.n_files", { n: p.files }) : `${p.done} / ${p.total}`} value={p?.phase === "compare" && p.total ? p.done / p.total : undefined} onCancel={task.cancel} />
+          <Working
+            text={
+              !p ? t("ui.working") : p.phase === "scan" ? t("ui.n_files", { n: p.files }) : `${p.done} / ${p.total}`
+            }
+            value={p?.phase === "compare" && p.total ? p.done / p.total : undefined}
+            onCancel={task.cancel}
+          />
         ) : !result ? (
           <Blank title={k(a && b ? "ready" : "choose")}>{k("hint")}</Blank>
         ) : (
           <>
             <div className="list-head" role="group" aria-label={t("ui.filter")}>
               {STATES.map((s) => (
-                <Button key={s} small aria-pressed={show.includes(s)} onClick={() => set({ show: show.includes(s) ? show.filter((x) => x !== s) : [...show, s] })}>
+                <Button
+                  key={s}
+                  small
+                  aria-pressed={show.includes(s)}
+                  onClick={() => set({ show: show.includes(s) ? show.filter((x) => x !== s) : [...show, s] })}
+                >
                   {k(s)} <span className="num faint">{result.counts[s]}</span>
                 </Button>
               ))}
@@ -53,7 +69,12 @@ export default function CompareFolders({ spec }: { spec: ToolSpec }) {
                 label={k("list")}
                 items={rows}
                 row={(e) => (
-                  <button type="button" className="diff-row" data-status={e.status} onClick={() => reveal(`${e.status === "only_b" ? b : a}\\${e.rel}`)}>
+                  <button
+                    type="button"
+                    className="diff-row"
+                    data-status={e.status}
+                    onClick={() => reveal(`${e.status === "only_b" ? b : a}\\${e.rel}`)}
+                  >
                     <span className="mark" aria-hidden>
                       {{ different: "≠", only_a: "A", only_b: "B", same: "=" }[e.status]}
                     </span>
@@ -65,7 +86,9 @@ export default function CompareFolders({ spec }: { spec: ToolSpec }) {
                 )}
               />
             ) : (
-              <Blank title={k(result.counts.different + result.counts.only_a + result.counts.only_b ? "filtered" : "equal")} />
+              <Blank
+                title={k(result.counts.different + result.counts.only_a + result.counts.only_b ? "filtered" : "equal")}
+              />
             )}
           </>
         )}
@@ -74,7 +97,17 @@ export default function CompareFolders({ spec }: { spec: ToolSpec }) {
         <PathField folder label={`${t("ui.folder")} A`} value={a} onChange={(p) => put(0, p)} />
         <PathField folder label={`${t("ui.folder")} B`} value={b} onChange={(p) => put(1, p)} />
         <Field label={k("by")} hint={k(by === "content" ? "by_content_hint" : "by_date_hint")}>
-          {() => <Segmented label={k("by")} value={by} options={[{ value: "size_date", label: k("size_date") }, { value: "content", label: k("content") }]} onChange={(v) => set({ by: v, result: null })} />}
+          {() => (
+            <Segmented
+              label={k("by")}
+              value={by}
+              options={[
+                { value: "size_date", label: k("size_date") },
+                { value: "content", label: k("content") },
+              ]}
+              onChange={(v) => set({ by: v, result: null })}
+            />
+          )}
         </Field>
         <Button variant="primary" disabled={!a || !b || task.running} onClick={run}>
           {k("run")}

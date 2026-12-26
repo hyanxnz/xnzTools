@@ -11,7 +11,10 @@
   background: transparent;
   font-weight: 500;
   white-space: nowrap;
-  transition: background var(--fast), border-color var(--fast), color var(--fast);
+  transition:
+    background var(--fast),
+    border-color var(--fast),
+    color var(--fast);
 }
 .btn:hover:not(:disabled) {
   background: var(--hover);
@@ -178,7 +181,9 @@ textarea.input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: background var(--fast), color var(--fast);
+  transition:
+    background var(--fast),
+    color var(--fast);
 }
 .segmented button:last-child {
   border-right: 0;
@@ -208,7 +213,9 @@ textarea.input {
   border: 1px solid var(--line-strong);
   border-radius: 9px;
   background: var(--well);
-  transition: background var(--fast), border-color var(--fast);
+  transition:
+    background var(--fast),
+    border-color var(--fast);
 }
 .switch::before {
   content: "";
@@ -217,7 +224,9 @@ textarea.input {
   width: 10px;
   border-radius: 5px;
   background: var(--text-3);
-  transition: translate var(--fast) var(--ease), background var(--fast);
+  transition:
+    translate var(--fast) var(--ease),
+    background var(--fast);
 }
 .switch[aria-checked="true"] {
   background: var(--accent);
@@ -488,7 +497,8 @@ kbd {
 .mat {
   background-color: var(--well);
   /* One tile of five squares, so thick and thin lines always land on the same pixels. */
-  --lines: var(--grid-major) 1px, transparent 1px 16px, var(--grid) 16px 17px, transparent 17px 32px, var(--grid) 32px 33px,
+  --lines:
+    var(--grid-major) 1px, transparent 1px 16px, var(--grid) 16px 17px, transparent 17px 32px, var(--grid) 32px 33px,
     transparent 33px 48px, var(--grid) 48px 49px, transparent 49px 64px, var(--grid) 64px 65px, transparent 65px;
   background-image: linear-gradient(var(--lines)), linear-gradient(90deg, var(--lines));
   background-size: 80px 80px;

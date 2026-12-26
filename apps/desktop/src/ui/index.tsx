@@ -1,9 +1,16 @@
 import { CaretDown, Check, Copy, WarningCircle } from "@phosphor-icons/react";
 import {
-  type ButtonHTMLAttributes, type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
 } from "react";
-import { ipc } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "default" | "primary" | "ghost" | "danger";
@@ -21,7 +28,15 @@ export function Button({ variant = "default", small, icon, className = "", child
 }
 
 /** Icon-only button. `label` is both the accessible name and the tooltip. */
-export function IconButton({ label, shortcut, icon, small, variant = "ghost", className = "", ...rest }: BtnProps & { label: string; shortcut?: string }) {
+export function IconButton({
+  label,
+  shortcut,
+  icon,
+  small,
+  variant = "ghost",
+  className = "",
+  ...rest
+}: BtnProps & { label: string; shortcut?: string }) {
   return (
     <button
       type="button"
@@ -35,7 +50,12 @@ export function IconButton({ label, shortcut, icon, small, variant = "ghost", cl
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
   value: T;
   options: { value: T; label: ReactNode }[];
   onChange: (v: T) => void;
@@ -68,7 +88,13 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-export function Select<T extends string>({ value, options, onChange, label, id }: {
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  id,
+}: {
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
@@ -86,7 +112,12 @@ export function Select<T extends string>({ value, options, onChange, label, id }
   );
 }
 
-export function Switch({ checked, onChange, label, labelledBy }: {
+export function Switch({
+  checked,
+  onChange,
+  label,
+  labelledBy,
+}: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label?: string;
@@ -106,7 +137,13 @@ export function Switch({ checked, onChange, label, labelledBy }: {
 }
 
 /** Label + control. `inline` puts them on one line, for switches and short selects. */
-export function Field({ label, hint, error, inline, children }: {
+export function Field({
+  label,
+  hint,
+  error,
+  inline,
+  children,
+}: {
   label: string;
   hint?: string;
   error?: string;
@@ -134,13 +171,25 @@ export function Field({ label, hint, error, inline, children }: {
 
 export function Progress({ value, label }: { value: number; label: string }) {
   return (
-    <div className="progress" role="progressbar" aria-label={label} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className="progress"
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={Math.round(value * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <span style={{ scale: `${Math.max(0, Math.min(1, value))} 1` }} />
     </div>
   );
 }
 
-export function Callout({ tone = "warn", title, children, action }: {
+export function Callout({
+  tone = "warn",
+  title,
+  children,
+  action,
+}: {
   tone?: "err" | "warn" | "accent";
   title?: string;
   children?: ReactNode;
@@ -159,7 +208,12 @@ export function Callout({ tone = "warn", title, children, action }: {
 }
 
 /** Copies on click and says so in place, without a toast. */
-export function CopyButton({ text, label, small = true, children }: {
+export function CopyButton({
+  text,
+  label,
+  small = true,
+  children,
+}: {
   text: string | (() => string);
   label?: string;
   small?: boolean;
@@ -186,7 +240,12 @@ export function CopyButton({ text, label, small = true, children }: {
 }
 
 /** Popover anchored to its trigger. Uses the native top layer, so light-dismiss and Esc come for free. */
-export function Popover({ trigger, children, align = "start", className = "" }: {
+export function Popover({
+  trigger,
+  children,
+  align = "start",
+  className = "",
+}: {
   trigger: (props: { popoverTarget: string; ref: RefObject<HTMLButtonElement | null> }) => ReactNode;
   children: (close: () => void) => ReactNode;
   align?: "start" | "end";
@@ -211,7 +270,13 @@ export function Popover({ trigger, children, align = "start", className = "" }: 
   return (
     <>
       {trigger({ popoverTarget: id, ref: btn })}
-      <div ref={pop} id={id} popover="auto" className={`popover ${className}`} onToggle={(e) => setOpen(e.newState === "open")}>
+      <div
+        ref={pop}
+        id={id}
+        popover="auto"
+        className={`popover ${className}`}
+        onToggle={(e) => setOpen(e.newState === "open")}
+      >
         {open && children(() => pop.current?.hidePopover())}
       </div>
     </>
@@ -227,7 +292,13 @@ export interface MenuItem {
   separator?: boolean;
 }
 
-export function Menu({ label, icon, items, children, align = "end" }: {
+export function Menu({
+  label,
+  icon,
+  items,
+  children,
+  align = "end",
+}: {
   label: string;
   icon?: ReactNode;
   items: MenuItem[];
@@ -282,7 +353,12 @@ export function Menu({ label, icon, items, children, align = "end" }: {
   );
 }
 
-export function Dialog({ title, onClose, children, footer }: {
+export function Dialog({
+  title,
+  onClose,
+  children,
+  footer,
+}: {
   title: string;
   onClose: () => void;
   children: ReactNode;

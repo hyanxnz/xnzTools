@@ -31,14 +31,22 @@ function Map2({ node, onOpen }: { node: UsageNode; onOpen: (n: UsageNode) => voi
       const kids = (n.children ?? []).filter((c) => c.size > 0);
       const rest = n.rest?.size ?? 0;
       const boxes = treemap([...kids.map((c) => c.size), ...(rest ? [rest] : [])], { x, y, w, h });
-      return boxes.map((b, i) => ({ ...b, node: kids[i] as UsageNode | undefined, rest: i >= kids.length ? n.rest : undefined }));
+      return boxes.map((b, i) => ({
+        ...b,
+        node: kids[i] as UsageNode | undefined,
+        rest: i >= kids.length ? n.rest : undefined,
+      }));
     };
     return lay(node, 0, 0, size.w, size.h).map((b) => ({
       ...b,
-      inner: b.node?.children?.length && b.w > 60 && b.h > HEAD + 30 ? lay(b.node, 0, HEAD, b.w - 1, b.h - HEAD - 1).filter((i) => i.w > 3 && i.h > 3) : [],
+      inner:
+        b.node?.children?.length && b.w > 60 && b.h > HEAD + 30
+          ? lay(b.node, 0, HEAD, b.w - 1, b.h - HEAD - 1).filter((i) => i.w > 3 && i.h > 3)
+          : [],
     }));
   }, [node, size]);
-  const title = (n: UsageNode | undefined, rest?: UsageNode["rest"]) => (n ? `${n.name}  ${bytes(n.size)}` : rest ? `${k("others", { n: rest.items })}  ${bytes(rest.size)}` : "");
+  const title = (n: UsageNode | undefined, rest?: UsageNode["rest"]) =>
+    n ? `${n.name}  ${bytes(n.size)}` : rest ? `${k("others", { n: rest.items })}  ${bytes(rest.size)}` : "";
   return (
     <div ref={box} className="treemap">
       {tiles.map((b, i) => (
@@ -60,7 +68,12 @@ function Map2({ node, onOpen }: { node: UsageNode; onOpen: (n: UsageNode) => voi
             </span>
           )}
           {b.inner.map((c, j) => (
-            <span key={c.node?.path ?? `r${j}`} className="tile-in" data-file={c.node?.is_file || undefined} style={{ left: c.x, top: c.y, width: c.w, height: c.h }}>
+            <span
+              key={c.node?.path ?? `r${j}`}
+              className="tile-in"
+              data-file={c.node?.is_file || undefined}
+              style={{ left: c.x, top: c.y, width: c.w, height: c.h }}
+            >
               {c.w > 56 && c.h > 17 && <span className="ellipsis">{c.node?.name}</span>}
             </span>
           ))}
@@ -73,7 +86,11 @@ function Map2({ node, onOpen }: { node: UsageNode; onOpen: (n: UsageNode) => voi
 export default function DiskUsage({ spec }: { spec: ToolSpec }) {
   const { files } = useBench(spec.id);
   const root = files[0]?.path;
-  const [{ result, at, tab }, set] = useToolState("files.disk_usage", { result: null as DiskUsageResult | null, at: "", tab: "files" });
+  const [{ result, at, tab }, set] = useToolState("files.disk_usage", {
+    result: null as DiskUsageResult | null,
+    at: "",
+    tab: "files",
+  });
   const task = useTask<DiskUsageProgress>("files.disk_usage");
   // biome-ignore lint/correctness/useExhaustiveDependencies: reads whenever another folder is opened
   useEffect(() => {
@@ -90,7 +107,13 @@ export default function DiskUsage({ spec }: { spec: ToolSpec }) {
     <div className="split rev">
       <div className="split-main flush">
         <div className="list-head">
-          <IconButton small label={k("up")} icon={<ArrowLeft size={14} />} disabled={!parent || parent === root || parent.endsWith(":") || task.running} onClick={() => open(parent)} />
+          <IconButton
+            small
+            label={k("up")}
+            icon={<ArrowLeft size={14} />}
+            disabled={!parent || parent === root || parent.endsWith(":") || task.running}
+            onClick={() => open(parent)}
+          />
           <span className="ellipsis" data-tip={root}>
             <strong>{baseName(root)}</strong> <span className="faint">{parent !== root && parent}</span>
           </span>
@@ -100,21 +123,43 @@ export default function DiskUsage({ spec }: { spec: ToolSpec }) {
               {bytes(tree.size)}, {t("ui.n_files", { n: tree.files })}
             </span>
           )}
-          <IconButton small label={t("ui.show_in_folder")} icon={<FolderOpen size={14} />} onClick={() => reveal(root)} />
+          <IconButton
+            small
+            label={t("ui.show_in_folder")}
+            icon={<FolderOpen size={14} />}
+            onClick={() => reveal(root)}
+          />
         </div>
         {task.running ? (
-          <Working text={p ? `${t("ui.n_files", { n: p.files })}, ${bytes(p.bytes)}  ${baseName(p.path)}` : t("ui.working")} onCancel={task.cancel} />
+          <Working
+            text={p ? `${t("ui.n_files", { n: p.files })}, ${bytes(p.bytes)}  ${baseName(p.path)}` : t("ui.working")}
+            onCancel={task.cancel}
+          />
         ) : (
           tree && <Map2 node={tree} onOpen={(n) => open(n.path)} />
         )}
         {result && (result.unreadable > 0 || result.cloud_only.files > 0) && (
           <footer className="bench-foot dim">
-            {[result.unreadable > 0 && k("unreadable", { n: result.unreadable }), result.cloud_only.files > 0 && k("cloud", { n: result.cloud_only.files, size: bytes(result.cloud_only.size) })].filter(Boolean).join(" ")}
+            {[
+              result.unreadable > 0 && k("unreadable", { n: result.unreadable }),
+              result.cloud_only.files > 0 &&
+                k("cloud", { n: result.cloud_only.files, size: bytes(result.cloud_only.size) }),
+            ]
+              .filter(Boolean)
+              .join(" ")}
           </footer>
         )}
       </div>
       <div className="split-controls tight">
-        <Segmented label={k("largest")} value={tab} options={[{ value: "files", label: k("largest") }, { value: "types", label: k("types") }]} onChange={(v) => set({ tab: v })} />
+        <Segmented
+          label={k("largest")}
+          value={tab}
+          options={[
+            { value: "files", label: k("largest") },
+            { value: "types", label: k("types") },
+          ]}
+          onChange={(v) => set({ tab: v })}
+        />
         {result && tab === "files" && (
           <Rows
             label={k("largest")}

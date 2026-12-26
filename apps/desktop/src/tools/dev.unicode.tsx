@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useToolState } from "@/app/store";
 import { t } from "@/lib/i18n";
-import type { TextUnicodeChar, TextUnicodeResult } from "./api/text";
 import { useCall } from "@/lib/useCall";
 import { Button, CopyButton } from "@/ui";
 import { Rows } from "@/workbench/Pieces";
 import { TextPane } from "@/workbench/TextInput";
+import type { TextUnicodeChar, TextUnicodeResult } from "./api/text";
 
 const k = (s: string, a?: Record<string, string | number>) => t(`dev.unicode.s.${s}`, a);
 const odd = (c: TextUnicodeChar) => c.invisible || c.bidi || !!c.looks_like;
@@ -42,7 +42,15 @@ export default function Unicode() {
                   <span className="ellipsis">{c.name.toLowerCase()}</span>
                   <span className="faint ellipsis">
                     {c.invisible || c.bidi || c.looks_like ? (
-                      <span className="err-text">{[c.invisible && t("dev.unicode.r.invisible"), c.bidi && t("dev.unicode.r.bidi"), c.looks_like && k("looks_like", { c: c.looks_like })].filter(Boolean).join(", ")}</span>
+                      <span className="err-text">
+                        {[
+                          c.invisible && t("dev.unicode.r.invisible"),
+                          c.bidi && t("dev.unicode.r.bidi"),
+                          c.looks_like && k("looks_like", { c: c.looks_like }),
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
                     ) : (
                       `${c.script}, ${c.category}`
                     )}

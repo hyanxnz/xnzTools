@@ -13,7 +13,13 @@ export function Split({ controls, children, mat }: { controls: ReactNode; childr
 }
 
 /** Label, value, copy. `value` is copied as shown unless `copy` says otherwise. */
-export function Values({ rows, big }: { rows: { label: ReactNode; value: string; copy?: string; key?: string }[]; big?: boolean }) {
+export function Values({
+  rows,
+  big,
+}: {
+  rows: { label: ReactNode; value: string; copy?: string; key?: string }[];
+  big?: boolean;
+}) {
   return (
     <dl className={`facts ${big ? "big" : ""}`}>
       {rows.map((r, i) => (
@@ -28,7 +34,15 @@ export function Values({ rows, big }: { rows: { label: ReactNode; value: string;
 }
 
 /** Number box that accepts a decimal comma and reports only complete numbers. */
-export function Num({ value, onChange, label, width = 110, min, max, id }: {
+export function Num({
+  value,
+  onChange,
+  label,
+  width = 110,
+  min,
+  max,
+  id,
+}: {
   value: number;
   onChange: (v: number) => void;
   label?: string;
@@ -64,7 +78,15 @@ export function Num({ value, onChange, label, width = 110, min, max, id }: {
 }
 
 /** Slider with its number, for screens that build something by eye. */
-export function Slide({ label, value, onChange, min, max, step = 1, unit = "" }: {
+export function Slide({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  unit = "",
+}: {
   label: string;
   value: number;
   onChange: (v: number) => void;
@@ -77,7 +99,17 @@ export function Slide({ label, value, onChange, min, max, step = 1, unit = "" }:
     <div className="stack" style={{ gap: 3 }}>
       <span className="field-label">{label}</span>
       <div className="slider-row">
-        <input type="range" className="slider" aria-label={label} min={min} max={max} step={step} value={value} style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
+        <input
+          type="range"
+          className="slider"
+          aria-label={label}
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
         <div className="unit-box" data-unit={unit || undefined}>
           <Num label={label} value={value} min={min} max={max} width="100%" onChange={onChange} />
         </div>

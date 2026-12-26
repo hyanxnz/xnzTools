@@ -1,8 +1,18 @@
 import { create } from "zustand";
-import { ipc, toError } from "@/lib/ipc";
 import { errorText, getLang, type Lang, setLang, t } from "@/lib/i18n";
+import { ipc, toError } from "@/lib/ipc";
 import type {
-  AppError, Bootstrap, Category, FileEntry, FileKind, OutputOptions, ParamValues, Preset, Settings, ToolSpec, Workflow,
+  AppError,
+  Bootstrap,
+  Category,
+  FileEntry,
+  FileKind,
+  OutputOptions,
+  ParamValues,
+  Preset,
+  Settings,
+  ToolSpec,
+  Workflow,
 } from "@/lib/types";
 
 export type Route =
@@ -151,7 +161,8 @@ export function toggleFavorite(id: string) {
 }
 
 /** Tools that write words (dates in full, made-up names) start in the language of the app. */
-export const defaults = (spec: ToolSpec): ParamValues => Object.fromEntries(spec.params.map((p) => [p.key, p.key === "locale" ? getLang() : p.default]));
+export const defaults = (spec: ToolSpec): ParamValues =>
+  Object.fromEntries(spec.params.map((p) => [p.key, p.key === "locale" ? getLang() : p.default]));
 
 const freshBench = (spec: ToolSpec): Bench => ({
   files: [],
@@ -187,7 +198,8 @@ export function useToolState<T>(id: string, initial: T): [T, (patch: Partial<T> 
 export async function openTool(id: string, opts: { params?: ParamValues; paths?: string[]; files?: FileEntry[] } = {}) {
   const spec = get().tools.get(id);
   if (!spec) return;
-  if (opts.params && Object.keys(opts.params).length) patchBench(id, { params: { ...benchOf(id).params, ...opts.params } });
+  if (opts.params && Object.keys(opts.params).length)
+    patchBench(id, { params: { ...benchOf(id).params, ...opts.params } });
   if (opts.files) patchBench(id, { files: opts.files, selected: 0, job: null });
   go({ view: "tool", id });
   if (opts.paths) await addFiles(id, opts.paths);
@@ -218,7 +230,12 @@ export function addWorkflowFiles(files: FileEntry[]) {
   set((s) => {
     const now = (s.tool.workflow as FlowState | undefined) ?? EMPTY_FLOW;
     const have = new Set(now.files.map((f) => f.path));
-    return { tool: { ...s.tool, workflow: { ...now, job: null, files: [...now.files, ...files.filter((f) => !have.has(f.path))] } } };
+    return {
+      tool: {
+        ...s.tool,
+        workflow: { ...now, job: null, files: [...now.files, ...files.filter((f) => !have.has(f.path))] },
+      },
+    };
   });
 }
 
@@ -233,7 +250,8 @@ export async function receive(paths: string[]) {
     const spec = route.view === "tool" ? tools.get(route.id) : undefined;
     const takes = (k: FileKind) => spec?.accepts.some((a) => a === k || (a === "any" && k !== "folder"));
     // Tools that take folders want the folder itself, not what is inside.
-    if (spec && (files.some((f) => takes(f.kind)) || spec.accepts.includes("folder"))) return await addFiles(spec.id, paths);
+    if (spec && (files.some((f) => takes(f.kind)) || spec.accepts.includes("folder")))
+      return await addFiles(spec.id, paths);
     if (!files.length) return toast(t("ui.none_found"), { tone: "err" });
     set({ dropped: files });
     go({ view: "home" });

@@ -42,35 +42,64 @@ function Grid({ data }: { data: TextCsvResult }) {
   }, [data, sort, query]);
   const cols = Math.max(data.headers.length, data.column_types.length);
   const widths = useMemo(
-    () => Array.from({ length: cols }, (_, c) => Math.min(320, Math.max(70, 24 + 7.6 * Math.max(data.headers[c]?.length ?? 0, ...data.rows.slice(0, 200).map((r) => r[c]?.length ?? 0))))),
+    () =>
+      Array.from({ length: cols }, (_, c) =>
+        Math.min(
+          320,
+          Math.max(
+            70,
+            24 + 7.6 * Math.max(data.headers[c]?.length ?? 0, ...data.rows.slice(0, 200).map((r) => r[c]?.length ?? 0)),
+          ),
+        ),
+      ),
     [data, cols],
   );
-  const v = useVirtualizer({ count: rows.length, getScrollElement: () => box.current, estimateSize: () => 28, overscan: 12 });
+  const v = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => box.current,
+    estimateSize: () => 28,
+    overscan: 12,
+  });
   const columns = `56px ${widths.map((w) => `${w}px`).join(" ")}`;
   const uneven = useMemo(() => new Set(data.uneven_rows), [data]);
-  const tsv = () => [data.headers, ...rows.map((x) => x.r)].map((r) => r.map((c) => c.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+  const tsv = () =>
+    [data.headers, ...rows.map((x) => x.r)]
+      .map((r) => r.map((c) => c.replace(/[\t\r\n]+/g, " ")).join("\t"))
+      .join("\n");
   return (
     <section className="pane">
       <header className="pane-head">
         <h3>{k("table")}</h3>
         <span className="dim">{k("n_rows", { n: data.total_rows })}</span>
         <span className="grow" />
-        <input className="input" style={{ width: 170, height: 24 }} value={query} placeholder={t("ui.filter")} aria-label={t("ui.filter")} onChange={(e) => setQuery(e.target.value)} />
+        <input
+          className="input"
+          style={{ width: 170, height: 24 }}
+          value={query}
+          placeholder={t("ui.filter")}
+          aria-label={t("ui.filter")}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <CopyButton text={tsv}>{k("copy_table")}</CopyButton>
       </header>
-      {data.uneven_rows.length > 0 && <p className="diagnostics err-text">{k("uneven", { n: data.uneven_rows.length, first: data.uneven_rows[0]! })}</p>}
+      {data.uneven_rows.length > 0 && (
+        <p className="diagnostics err-text">
+          {k("uneven", { n: data.uneven_rows.length, first: data.uneven_rows[0]! })}
+        </p>
+      )}
       <div ref={box} className="grid-box scroll" role="table" aria-rowcount={rows.length}>
         <div className="grid-head" role="row" style={{ gridTemplateColumns: columns }}>
           <span />
           {widths.map((_, c) => (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
               key={c}
               type="button"
               role="columnheader"
               aria-sort={sort?.col === c ? (sort.dir === 1 ? "ascending" : "descending") : "none"}
               data-tip={t(`dev.csv.r.${data.column_types[c] ?? "text"}`)}
-              onClick={() => setSort(sort?.col !== c ? { col: c, dir: 1 } : sort.dir === 1 ? { col: c, dir: -1 } : null)}
+              onClick={() =>
+                setSort(sort?.col !== c ? { col: c, dir: 1 } : sort.dir === 1 ? { col: c, dir: -1 } : null)
+              }
             >
               <span className="ellipsis">{data.headers[c] || c + 1}</span>
               {sort?.col === c && (sort.dir === 1 ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}
@@ -81,11 +110,22 @@ function Grid({ data }: { data: TextCsvResult }) {
           {v.getVirtualItems().map((it) => {
             const { r, i } = rows[it.index]!;
             return (
-              <div key={it.key} role="row" className="grid-row" data-uneven={uneven.has(i + 1) || undefined} style={{ gridTemplateColumns: columns, transform: `translateY(${it.start}px)` }}>
+              <div
+                key={it.key}
+                role="row"
+                className="grid-row"
+                data-uneven={uneven.has(i + 1) || undefined}
+                style={{ gridTemplateColumns: columns, transform: `translateY(${it.start}px)` }}
+              >
                 <span className="faint num">{i + 1}</span>
                 {widths.map((_, c) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
-                  <span key={c} role="cell" className="ellipsis selectable" data-num={["integer", "number"].includes(data.column_types[c] ?? "") || undefined} title={r[c]}>
+                  <span
+                    key={c}
+                    role="cell"
+                    className="ellipsis selectable"
+                    data-num={["integer", "number"].includes(data.column_types[c] ?? "") || undefined}
+                    title={r[c]}
+                  >
                     {r[c]}
                   </span>
                 ))}
@@ -99,16 +139,45 @@ function Grid({ data }: { data: TextCsvResult }) {
 }
 
 export default function Csv() {
-  const [{ text, delimiter, header }, set] = useToolState("dev.csv", { text: "", delimiter: "", header: null as boolean | null });
-  const { data, error } = useCall<TextCsvResult>("text.csv", text.trim() ? { text, delimiter: delimiter || undefined, has_header: header ?? undefined, max_rows: MAX } : null, 200);
+  const [{ text, delimiter, header }, set] = useToolState("dev.csv", {
+    text: "",
+    delimiter: "",
+    header: null as boolean | null,
+  });
+  const { data, error } = useCall<TextCsvResult>(
+    "text.csv",
+    text.trim() ? { text, delimiter: delimiter || undefined, has_header: header ?? undefined, max_rows: MAX } : null,
+    200,
+  );
   const names: Record<string, string> = { ",": k("comma"), ";": k("semicolon"), "\t": k("tab"), "|": k("bar") };
   return (
     <div className="text-bench">
       <div className="param-strip">
         <Field label={t("p.separator")}>
-          {({ id }) => <Select id={id} value={delimiter} options={[{ value: "", label: data ? k("detected", { name: names[data.delimiter] ?? data.delimiter }) : t("o.auto") }, ...Object.entries(names).map(([value, label]) => ({ value, label }))]} onChange={(v) => set({ delimiter: v })} />}
+          {({ id }) => (
+            <Select
+              id={id}
+              value={delimiter}
+              options={[
+                {
+                  value: "",
+                  label: data ? k("detected", { name: names[data.delimiter] ?? data.delimiter }) : t("o.auto"),
+                },
+                ...Object.entries(names).map(([value, label]) => ({ value, label })),
+              ]}
+              onChange={(v) => set({ delimiter: v })}
+            />
+          )}
         </Field>
-        <Field label={k("header")} inline>{({ id }) => <Switch checked={header ?? data?.has_header ?? true} labelledBy={`${id}-l`} onChange={(v) => set({ header: v })} />}</Field>
+        <Field label={k("header")} inline>
+          {({ id }) => (
+            <Switch
+              checked={header ?? data?.has_header ?? true}
+              labelledBy={`${id}-l`}
+              onChange={(v) => set({ header: v })}
+            />
+          )}
+        </Field>
       </div>
       <div className="panes csv">
         <TextPane title="CSV" value={text} onChange={(v) => set({ text: v })} autoFocus />

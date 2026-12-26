@@ -1,13 +1,13 @@
 import { FloppyDisk } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { reveal } from "@/workbench/FileTable";
 import { toast, toastError } from "@/app/store";
-import { call, ipc } from "@/lib/ipc";
 import { errorText, t } from "@/lib/i18n";
+import { call, ipc } from "@/lib/ipc";
 import type { AppError } from "@/lib/types";
 import type { FromBase64Result } from "@/tools/api/files";
 import type { TextCodeDrawing } from "@/tools/api/text";
 import { Button, Callout, Field, Switch } from "@/ui";
+import { reveal } from "@/workbench/FileTable";
 import { ColorField } from "./ParamField";
 import { Split } from "./Screen";
 
@@ -23,16 +23,30 @@ export function LookFields({ look, onChange }: { look: Look; onChange: (l: Parti
   return (
     <>
       <div className="pair">
-        <Field label={t("p.color")}>{({ id }) => <ColorField id={id} value={look.dark} onChange={(dark) => onChange({ dark })} />}</Field>
-        <Field label={t("p.background")}>{({ id }) => <ColorField id={id} value={look.light} onChange={(light) => onChange({ light })} />}</Field>
+        <Field label={t("p.color")}>
+          {({ id }) => <ColorField id={id} value={look.dark} onChange={(dark) => onChange({ dark })} />}
+        </Field>
+        <Field label={t("p.background")}>
+          {({ id }) => <ColorField id={id} value={look.light} onChange={(light) => onChange({ light })} />}
+        </Field>
       </div>
-      <Field label={t("general.qr.s.clear")} inline>{({ id }) => <Switch checked={look.clear} labelledBy={`${id}-l`} onChange={(clear) => onChange({ clear })} />}</Field>
+      <Field label={t("general.qr.s.clear")} inline>
+        {({ id }) => <Switch checked={look.clear} labelledBy={`${id}-l`} onChange={(clear) => onChange({ clear })} />}
+      </Field>
     </>
   );
 }
 
 /** QR codes and barcodes share everything but their options: the drawing on the mat, warnings and saving. */
-export function CodeScreen({ tool, name, args, data, error, controls, caption }: {
+export function CodeScreen({
+  tool,
+  name,
+  args,
+  data,
+  error,
+  controls,
+  caption,
+}: {
   tool: string;
   name: string;
   args: Record<string, unknown>;
@@ -86,7 +100,12 @@ export function CodeScreen({ tool, name, args, data, error, controls, caption }:
         ) : (
           data?.svg && (
             <>
-              <img alt={t("general.qr.s.drawing")} src={`data:image/svg+xml;utf8,${encodeURIComponent(data.svg)}`} style={{ aspectRatio: `${data.width} / ${data.height}` }} draggable={false} />
+              <img
+                alt={t("general.qr.s.drawing")}
+                src={`data:image/svg+xml;utf8,${encodeURIComponent(data.svg)}`}
+                style={{ aspectRatio: `${data.width} / ${data.height}` }}
+                draggable={false}
+              />
               {caption}
             </>
           )

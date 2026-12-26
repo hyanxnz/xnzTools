@@ -1,7 +1,7 @@
 import { Pause, Play } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { fileUrl, frameUrl, waveUrl } from "@/lib/ipc";
 import { t } from "@/lib/i18n";
+import { fileUrl, frameUrl, waveUrl } from "@/lib/ipc";
 import { parseTime, showTime } from "@/lib/time";
 import { Button, IconButton } from "@/ui";
 import type { StageProps } from "./FileBench";
@@ -63,7 +63,8 @@ export function TrimStage({ file, probe, params, onParams }: StageProps) {
     void m.play().catch(() => setPlays(false));
   };
   const mark = (which: "start" | "end", at: number) => {
-    const v = which === "start" ? Math.min(Math.max(0, at), end - LEAST) : Math.max(Math.min(length, at), start + LEAST);
+    const v =
+      which === "start" ? Math.min(Math.max(0, at), end - LEAST) : Math.max(Math.min(length, at), start + LEAST);
     // The ends of the file are written as "not set", so the engine knows there is nothing to cut there.
     onParams({ [which]: which === "start" ? (v < 0.01 ? "" : showTime(v)) : v > length - 0.01 ? "" : showTime(v) });
     seek(v);
@@ -132,18 +133,27 @@ export function TrimStage({ file, probe, params, onParams }: StageProps) {
             onClick={toggle}
           />
         ) : (
-          !sound && length > 0 && <img src={frameUrl(file.path, 960, Math.round(now * 2) / 2)} alt="" draggable={false} />
+          !sound &&
+          length > 0 && <img src={frameUrl(file.path, 960, Math.round(now * 2) / 2)} alt="" draggable={false} />
         )}
       </div>
       <div className="trim-bar">
-        <div ref={strip} className="trim-strip" onPointerDown={(e) => { seek(at(e.clientX)); drag(seek)(e); }}>
+        <div
+          ref={strip}
+          className="trim-strip"
+          onPointerDown={(e) => {
+            seek(at(e.clientX));
+            drag(seek)(e);
+          }}
+        >
           <div className="trim-pictures" aria-hidden>
             {length > 0 &&
               (sound ? (
                 <i className="trim-wave" style={{ maskImage: `url("${waveUrl(file.path, 1600)}")` }} />
               ) : (
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed positions
-                Array.from({ length: FRAMES }, (_, i) => <img key={i} src={frameUrl(file.path, 160, ((i + 0.5) / FRAMES) * length)} alt="" draggable={false} />)
+                Array.from({ length: FRAMES }, (_, i) => (
+                  <img key={i} src={frameUrl(file.path, 160, ((i + 0.5) / FRAMES) * length)} alt="" draggable={false} />
+                ))
               ))}
           </div>
           <div className="trim-out" style={{ left: 0, width: pos(start) }} />
@@ -154,7 +164,12 @@ export function TrimStage({ file, probe, params, onParams }: StageProps) {
           {handle("end", end)}
         </div>
         <div className="row trim-controls">
-          <IconButton label={playing ? k("pause") : k("play")} icon={playing ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />} disabled={!plays || !length} onClick={toggle} />
+          <IconButton
+            label={playing ? k("pause") : k("play")}
+            icon={playing ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
+            disabled={!plays || !length}
+            onClick={toggle}
+          />
           <span className="num">{showTime(now)}</span>
           <span className="grow" />
           <Button small disabled={!length} onClick={() => mark("start", now)}>

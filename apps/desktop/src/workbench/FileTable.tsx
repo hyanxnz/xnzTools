@@ -1,19 +1,37 @@
 import {
-  ArrowSquareOut, CheckCircle, DotsSixVertical, File, FileArchive, FilePdf, FileText, FilmStrip, Folder, FolderOpen, MinusCircle, MusicNote, WarningCircle, X,
+  ArrowSquareOut,
+  CheckCircle,
+  DotsSixVertical,
+  File,
+  FileArchive,
+  FilePdf,
+  FileText,
+  FilmStrip,
+  Folder,
+  FolderOpen,
+  MinusCircle,
+  MusicNote,
+  WarningCircle,
+  X,
 } from "@phosphor-icons/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useRef, useState } from "react";
 import type { ItemState, Job } from "@/app/jobs";
 import { toastError } from "@/app/store";
 import { bytes, percent } from "@/lib/format";
-import { call, thumbUrl } from "@/lib/ipc";
 import { errorText, t } from "@/lib/i18n";
+import { call, thumbUrl } from "@/lib/ipc";
 import type { FileEntry, FileKind } from "@/lib/types";
 import { IconButton, Progress } from "@/ui";
 
 const ROW = 40;
 const KIND_ICON: Partial<Record<FileKind, typeof File>> = {
-  video: FilmStrip, audio: MusicNote, pdf: FilePdf, archive: FileArchive, text: FileText, folder: Folder,
+  video: FilmStrip,
+  audio: MusicNote,
+  pdf: FilePdf,
+  archive: FileArchive,
+  text: FileText,
+  folder: Folder,
 };
 
 export function Thumb({ file, size = 28 }: { file: FileEntry; size?: number }) {
@@ -22,7 +40,17 @@ export function Thumb({ file, size = 28 }: { file: FileEntry; size?: number }) {
   const visual = ["image", "svg", "video", "pdf"].includes(file.kind) && !broken;
   return (
     <span className="thumb" style={{ width: size, height: size }}>
-      {visual ? <img src={thumbUrl(file.path, size * 2)} alt="" loading="lazy" draggable={false} onError={() => setBroken(true)} /> : <Icon size={size * 0.6} />}
+      {visual ? (
+        <img
+          src={thumbUrl(file.path, size * 2)}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          onError={() => setBroken(true)}
+        />
+      ) : (
+        <Icon size={size * 0.6} />
+      )}
     </span>
   );
 }
@@ -81,7 +109,14 @@ function Result({ file, item }: { file: FileEntry; item?: ItemState }) {
   );
 }
 
-export function FileTable({ files, selected, onSelect, onRemove, onMove, job }: {
+export function FileTable({
+  files,
+  selected,
+  onSelect,
+  onRemove,
+  onMove,
+  job,
+}: {
   files: FileEntry[];
   selected: number;
   onSelect: (i: number) => void;
@@ -92,10 +127,22 @@ export function FileTable({ files, selected, onSelect, onRemove, onMove, job }: 
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
-  const rows = useVirtualizer({ count: files.length, getScrollElement: () => scroller.current, estimateSize: () => ROW, overscan: 8 });
+  const rows = useVirtualizer({
+    count: files.length,
+    getScrollElement: () => scroller.current,
+    estimateSize: () => ROW,
+    overscan: 8,
+  });
 
   const keys = (e: React.KeyboardEvent) => {
-    const jump = { ArrowDown: selected + 1, ArrowUp: selected - 1, Home: 0, End: files.length - 1, PageDown: selected + 10, PageUp: selected - 10 }[e.key];
+    const jump = {
+      ArrowDown: selected + 1,
+      ArrowUp: selected - 1,
+      Home: 0,
+      End: files.length - 1,
+      PageDown: selected + 10,
+      PageUp: selected - 10,
+    }[e.key];
     if (e.key === "Delete") return onRemove(selected);
     if (jump === undefined) return;
     e.preventDefault();
@@ -113,21 +160,28 @@ export function FileTable({ files, selected, onSelect, onRemove, onMove, job }: 
     const at = (y: number) => {
       const s = scroller.current;
       if (!s) return from;
-      return Math.min(files.length - 1, Math.max(0, Math.floor((y - s.getBoundingClientRect().top + s.scrollTop) / ROW)));
+      return Math.min(
+        files.length - 1,
+        Math.max(0, Math.floor((y - s.getBoundingClientRect().top + s.scrollTop) / ROW)),
+      );
     };
     const move = (m: PointerEvent) => {
       to = at(m.clientY);
       setDrag({ from, to });
     };
     el.addEventListener("pointermove", move);
-    el.addEventListener("lostpointercapture", () => {
-      el.removeEventListener("pointermove", move);
-      setDrag(null);
-      if (to !== from) {
-        onMove(from, to);
-        onSelect(to);
-      }
-    }, { once: true });
+    el.addEventListener(
+      "lostpointercapture",
+      () => {
+        el.removeEventListener("pointermove", move);
+        setDrag(null);
+        if (to !== from) {
+          onMove(from, to);
+          onSelect(to);
+        }
+      },
+      { once: true },
+    );
   };
 
   return (
@@ -147,6 +201,7 @@ export function FileTable({ files, selected, onSelect, onRemove, onMove, job }: 
           const item = i === undefined ? undefined : job?.items[i];
           const out = item?.outputs[0]?.path;
           return (
+            // biome-ignore lint/a11y/useKeyWithClickEvents: the list around it handles the keys
             <div
               key={f.path}
               id={`f-${v.index}`}
@@ -174,8 +229,20 @@ export function FileTable({ files, selected, onSelect, onRemove, onMove, job }: 
                 <Result file={f} item={item} />
               </span>
               <span className="file-actions">
-                {out && <IconButton small label={t("ui.open")} icon={<ArrowSquareOut size={14} />} onClick={() => openPath(out)} />}
-                <IconButton small label={t(out ? "ui.reveal_result" : "ui.reveal")} icon={<FolderOpen size={14} />} onClick={() => reveal(out ?? f.path)} />
+                {out && (
+                  <IconButton
+                    small
+                    label={t("ui.open")}
+                    icon={<ArrowSquareOut size={14} />}
+                    onClick={() => openPath(out)}
+                  />
+                )}
+                <IconButton
+                  small
+                  label={t(out ? "ui.reveal_result" : "ui.reveal")}
+                  icon={<FolderOpen size={14} />}
+                  onClick={() => reveal(out ?? f.path)}
+                />
                 {(!job || job.summary) && (
                   <IconButton
                     small

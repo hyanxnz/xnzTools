@@ -15,7 +15,19 @@ const RULER = 18;
 const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
 
 /** Ruler along one edge of the mat, in the image's own pixels. */
-function Ruler({ axis, origin, scale, length, size }: { axis: "x" | "y"; origin: number; scale: number; length: number; size: number }) {
+function Ruler({
+  axis,
+  origin,
+  scale,
+  length,
+  size,
+}: {
+  axis: "x" | "y";
+  origin: number;
+  scale: number;
+  length: number;
+  size: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     const c = ref.current;
@@ -74,7 +86,9 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
   const [side, setSide] = useState<"before" | "after">("after");
   const main = after ?? before;
   const lined =
-    !!before && !!after && Math.abs(before.width / before.height - after.width / after.height) < 0.015 * (after.width / after.height);
+    !!before &&
+    !!after &&
+    Math.abs(before.width / before.height - after.width / after.height) < 0.015 * (after.width / after.height);
 
   useEffect(() => {
     const el = box.current;
@@ -119,9 +133,12 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     const from = { px: e.clientX, py: e.clientY, x, y };
-    const move = (m: PointerEvent) => setCam({ scale, x: from.x + m.clientX - from.px, y: from.y + m.clientY - from.py });
+    const move = (m: PointerEvent) =>
+      setCam({ scale, x: from.x + m.clientX - from.px, y: from.y + m.clientY - from.py });
     el.addEventListener("pointermove", move as EventListener);
-    el.addEventListener("lostpointercapture", () => el.removeEventListener("pointermove", move as EventListener), { once: true });
+    el.addEventListener("lostpointercapture", () => el.removeEventListener("pointermove", move as EventListener), {
+      once: true,
+    });
   };
   const drag = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -131,7 +148,9 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
     el.setPointerCapture(e.pointerId);
     const move = (m: PointerEvent) => setCut(Math.min(1, Math.max(0, (m.clientX - r.left - RULER - x) / (W * scale))));
     el.addEventListener("pointermove", move as EventListener);
-    el.addEventListener("lostpointercapture", () => el.removeEventListener("pointermove", move as EventListener), { once: true });
+    el.addEventListener("lostpointercapture", () => el.removeEventListener("pointermove", move as EventListener), {
+      once: true,
+    });
   };
 
   const style = { width: W * scale, height: H * scale, transform: `translate(${x}px, ${y}px)` };
@@ -141,13 +160,28 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
     <div className="mat-view" ref={box}>
       <Ruler axis="x" origin={x} scale={scale} length={view.w} size={W} />
       <Ruler axis="y" origin={y} scale={scale} length={view.h} size={H} />
-      <div className="mat stage" onPointerDown={pan} onDoubleClick={() => setCam(cam ? null : { scale: 1, x: (view.w - W) / 2, y: (view.h - H) / 2 })}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: panning; the buttons and keys zoom too */}
+      <div
+        className="mat stage"
+        onPointerDown={pan}
+        onDoubleClick={() => setCam(cam ? null : { scale: 1, x: (view.w - W) / 2, y: (view.h - H) / 2 })}
+      >
         {main && view.w > 0 && (
           <>
             {lined && before && after ? (
               <>
-                <img src={before.url} alt={t("ui.before")} style={{ ...style, imageRendering: pixelated }} draggable={false} />
-                <img src={after.url} alt={t("ui.after")} style={{ ...style, clipPath: `inset(0 0 0 ${cut * 100}%)`, imageRendering: pixelated }} draggable={false} />
+                <img
+                  src={before.url}
+                  alt={t("ui.before")}
+                  style={{ ...style, imageRendering: pixelated }}
+                  draggable={false}
+                />
+                <img
+                  src={after.url}
+                  alt={t("ui.after")}
+                  style={{ ...style, clipPath: `inset(0 0 0 ${cut * 100}%)`, imageRendering: pixelated }}
+                  draggable={false}
+                />
                 <div
                   className="blade"
                   role="slider"
@@ -165,13 +199,15 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
                 />
               </>
             ) : (
-              shownSide && <img src={shownSide.url} alt="" style={{ ...style, imageRendering: pixelated }} draggable={false} />
+              shownSide && (
+                <img src={shownSide.url} alt="" style={{ ...style, imageRendering: pixelated }} draggable={false} />
+              )
             )}
           </>
         )}
       </div>
       <div className="mat-info num">
-        {busy && <span className="spinner" aria-label={t("ui.working")} />}
+        {busy && <span className="spinner" role="status" aria-label={t("ui.working")} />}
         {before && <span>{bytes(before.size)}</span>}
         {before && after && (
           <>
@@ -182,7 +218,9 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
         )}
         {main && (
           <span className="faint">
-            {before && after && (before.width !== after.width || before.height !== after.height) ? `${before.width}×${before.height} → ` : ""}
+            {before && after && (before.width !== after.width || before.height !== after.height)
+              ? `${before.width}×${before.height} → `
+              : ""}
             {main.width}×{main.height}
           </span>
         )}

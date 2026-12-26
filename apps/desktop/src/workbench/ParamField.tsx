@@ -1,8 +1,8 @@
 import { Eye, EyeSlash, FolderOpen, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { bytes, parseSize } from "@/lib/format";
-import { ipc } from "@/lib/ipc";
 import { optionLabel, paramHint, paramLabel, t } from "@/lib/i18n";
+import { ipc } from "@/lib/ipc";
 import type { Param, ParamValue, ParamValues } from "@/lib/types";
 import { Button, Field, IconButton, Segmented, Select, Switch } from "@/ui";
 
@@ -13,7 +13,17 @@ const isSlider = (p: Param) =>
   p.min !== undefined && p.max !== undefined && ((p.type === "int" && p.max - p.min <= 400) || p.type === "float");
 
 /** Free text that only commits once it parses, so a half-typed number never reaches the tool. */
-function Parsed({ id, value, show, parse, describedBy, placeholder, onChange, className = "", invalid }: {
+function Parsed({
+  id,
+  value,
+  show,
+  parse,
+  describedBy,
+  placeholder,
+  onChange,
+  className = "",
+  invalid,
+}: {
   id?: string;
   value: ParamValue;
   show: (v: ParamValue) => string;
@@ -47,7 +57,14 @@ function Parsed({ id, value, show, parse, describedBy, placeholder, onChange, cl
   );
 }
 
-function NumberField({ p, id, value, onChange, describedBy, label }: {
+function NumberField({
+  p,
+  id,
+  value,
+  onChange,
+  describedBy,
+  label,
+}: {
   p: Param;
   id: string;
   value: number;
@@ -62,7 +79,9 @@ function NumberField({ p, id, value, onChange, describedBy, label }: {
   const parse = (s: string) => {
     if (zeroIsAuto && !s.trim()) return 0;
     const n = Number(s.trim().replace(",", "."));
-    return s.trim() && Number.isFinite(n) && n >= min && n <= max && (p.type === "float" || Number.isInteger(n)) ? n : null;
+    return s.trim() && Number.isFinite(n) && n >= min && n <= max && (p.type === "float" || Number.isInteger(n))
+      ? n
+      : null;
   };
   const box = (
     <div className="unit-box" data-unit={p.unit ?? undefined}>
@@ -98,7 +117,12 @@ function NumberField({ p, id, value, onChange, describedBy, label }: {
   );
 }
 
-export function ColorField({ id, value, onChange, describedBy }: {
+export function ColorField({
+  id,
+  value,
+  onChange,
+  describedBy,
+}: {
   id?: string;
   value: string;
   onChange: (v: string) => void;
@@ -122,14 +146,26 @@ export function ColorField({ id, value, onChange, describedBy }: {
         value={value}
         describedBy={describedBy}
         show={String}
-        parse={(s) => (/^#?([\da-f]{6}|[\da-f]{8})$/i.test(s.trim()) ? `#${s.trim().replace("#", "").toLowerCase()}` : null)}
+        parse={(s) =>
+          /^#?([\da-f]{6}|[\da-f]{8})$/i.test(s.trim()) ? `#${s.trim().replace("#", "").toLowerCase()}` : null
+        }
         onChange={(v) => onChange(v as string)}
       />
     </div>
   );
 }
 
-function PasswordField({ id, value, onChange, describedBy }: { id: string; value: string; onChange: (v: string) => void; describedBy?: string }) {
+function PasswordField({
+  id,
+  value,
+  onChange,
+  describedBy,
+}: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  describedBy?: string;
+}) {
   const [shown, setShown] = useState(false);
   return (
     <div className="row" style={{ gap: 4 }}>
@@ -143,12 +179,22 @@ function PasswordField({ id, value, onChange, describedBy }: { id: string; value
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
       />
-      <IconButton label={t(shown ? "ui.hide" : "ui.show")} icon={shown ? <EyeSlash size={15} /> : <Eye size={15} />} onClick={() => setShown(!shown)} />
+      <IconButton
+        label={t(shown ? "ui.hide" : "ui.show")}
+        icon={shown ? <EyeSlash size={15} /> : <Eye size={15} />}
+        onClick={() => setShown(!shown)}
+      />
     </div>
   );
 }
 
-export function ParamField({ tool, p, value, onChange, error }: {
+export function ParamField({
+  tool,
+  p,
+  value,
+  onChange,
+  error,
+}: {
   tool: string;
   p: Param;
   value: ParamValue;
@@ -158,7 +204,8 @@ export function ParamField({ tool, p, value, onChange, error }: {
   const label = paramLabel(tool, p.key);
   const hint = paramHint(tool, p.key);
   const options = (p.options ?? []).map((o) => ({ value: o, label: optionLabel(tool, p.key, o) }));
-  const compact = options.length > 1 && options.length <= 4 && options.reduce((n, o) => n + o.label.length + 3, 0) <= 36;
+  const compact =
+    options.length > 1 && options.length <= 4 && options.reduce((n, o) => n + o.label.length + 3, 0) <= 36;
   return (
     <Field label={label} hint={hint} error={error} inline={p.type === "bool"}>
       {({ id, describedBy }) => {
@@ -167,7 +214,16 @@ export function ParamField({ tool, p, value, onChange, error }: {
             return <Switch checked={value === true} onChange={onChange} labelledBy={`${id}-l`} />;
           case "int":
           case "float":
-            return <NumberField p={p} id={id} label={label} value={Number(value)} onChange={onChange} describedBy={describedBy} />;
+            return (
+              <NumberField
+                p={p}
+                id={id}
+                label={label}
+                value={Number(value)}
+                onChange={onChange}
+                describedBy={describedBy}
+              />
+            );
           case "select":
             return compact ? (
               <Segmented label={label} value={String(value)} options={options} onChange={onChange} />

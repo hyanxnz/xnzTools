@@ -2,12 +2,12 @@ import { CheckCircle, WarningCircle, X } from "@phosphor-icons/react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { t, toolName, useLang } from "@/lib/i18n";
-import { detectText } from "./detect";
 import { onNavigate, onOpenFiles } from "@/lib/ipc";
 import { Button, IconButton, TooltipLayer } from "@/ui";
 import { ActivityView } from "./ActivityView";
 import { openDetected } from "./clipboard";
 import { COMMANDS, listenKeys } from "./commands";
+import { detectText } from "./detect";
 import { Home } from "./Home";
 import { Palette } from "./Palette";
 import { Sidebar } from "./Sidebar";
@@ -67,7 +67,13 @@ function PaletteLayer() {
   if (!open) return null;
   const close = () => useApp.setState({ palette: false });
   return (
-    <dialog ref={ref} className="palette-layer" aria-label={t("ui.search_hint")} onClose={close} onPointerDown={(e) => e.target === e.currentTarget && close()}>
+    <dialog
+      ref={ref}
+      className="palette-layer"
+      aria-label={t("ui.search_hint")}
+      onClose={close}
+      onPointerDown={(e) => e.target === e.currentTarget && close()}
+    >
       <Palette onClose={close} />
     </dialog>
   );
@@ -79,7 +85,11 @@ function Toasts() {
     <div className="toasts" role="status">
       {toasts.map((x) => (
         <div key={x.id} className="toast">
-          {x.tone === "err" ? <WarningCircle size={17} color="var(--err)" /> : <CheckCircle size={17} color="var(--ok)" />}
+          {x.tone === "err" ? (
+            <WarningCircle size={17} color="var(--err)" />
+          ) : (
+            <CheckCircle size={17} color="var(--ok)" />
+          )}
           <span className="stack grow" style={{ gap: 0 }}>
             <span>{x.text}</span>
             {x.detail && <span className="faint mono ellipsis">{x.detail}</span>}

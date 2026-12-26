@@ -1,8 +1,8 @@
 import { ClipboardText, Copy, Equals, FlowArrow, type Icon, MagnifyingGlass, Terminal } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bytes } from "@/lib/format";
-import { ipc, type Target } from "@/lib/ipc";
 import { getLang, has, loadLang, optionLabel, paramLabel, t, toolDesc, toolName, useLang } from "@/lib/i18n";
+import { ipc, type Target } from "@/lib/ipc";
 import { type Entry, type Hit, search, words } from "@/lib/search";
 import type { ParamValues } from "@/lib/types";
 import { type Answer, answer, generate } from "./answers";
@@ -38,8 +38,26 @@ function useEntries(): Entry[] {
       ],
     }));
     for (const c of COMMANDS)
-      if (!c.keyOnly) list.push({ id: c.id, kind: "command", title: t(`cmd.${c.id}`), fields: [[2.6, all(`cmd.${c.id}`)], [1.8, all(`cmd.${c.id}.keywords`)]] });
-    for (const w of workflows) list.push({ id: w.id, kind: "workflow", title: w.name, fields: [[2.8, words(w.name)], [1, words(t("ui.workflow"))]] });
+      if (!c.keyOnly)
+        list.push({
+          id: c.id,
+          kind: "command",
+          title: t(`cmd.${c.id}`),
+          fields: [
+            [2.6, all(`cmd.${c.id}`)],
+            [1.8, all(`cmd.${c.id}.keywords`)],
+          ],
+        });
+    for (const w of workflows)
+      list.push({
+        id: w.id,
+        kind: "workflow",
+        title: w.name,
+        fields: [
+          [2.8, words(w.name)],
+          [1, words(t("ui.workflow"))],
+        ],
+      });
     return list;
   }, [tools, workflows, lang, loaded]);
 }
@@ -59,13 +77,22 @@ interface Row {
 const chipsOf = (id: string, params: ParamValues) =>
   Object.entries(params)
     .filter(([k]) => k !== "mode")
-    .map(([k, v]) => `${paramLabel(id, k)}: ${k.endsWith("size") && typeof v === "number" ? bytes(v) : typeof v === "string" ? optionLabel(id, k, v) : v}`);
+    .map(
+      ([k, v]) =>
+        `${paramLabel(id, k)}: ${k.endsWith("size") && typeof v === "number" ? bytes(v) : typeof v === "string" ? optionLabel(id, k, v) : v}`,
+    );
 
 /**
  * Search, commands and quick answers. The same component fills the overlay in the main window and the
  * launcher window opened by the global shortcut; `onPick` lets the launcher hand the choice over.
  */
-export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (target: Target & { paths?: string[] }) => void }) {
+export function Palette({
+  onClose,
+  onPick,
+}: {
+  onClose: () => void;
+  onPick?: (target: Target & { paths?: string[] }) => void;
+}) {
   const entries = useEntries();
   const recents = useApp((s) => s.recents);
   const favorites = useApp((s) => s.favorites);
@@ -78,7 +105,9 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
   useEffect(() => {
     let live = true;
     setMade([]);
-    void generate(q).then((a) => live && setMade(a)).catch(() => {});
+    void generate(q)
+      .then((a) => live && setMade(a))
+      .catch(() => {});
     return () => {
       live = false;
     };
@@ -90,7 +119,12 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
       const spec = useApp.getState().tools.get(id);
       return spec
         ? {
-            key: `${group}${id}`, group, icon: iconOf(id, spec.category), title: toolName(id), detail: toolDesc(id), chips: chipsOf(id, params),
+            key: `${group}${id}`,
+            group,
+            icon: iconOf(id, spec.category),
+            title: toolName(id),
+            detail: toolDesc(id),
+            chips: chipsOf(id, params),
             run: () => (onPick ? onPick({ tool: id, params }) : void openTool(id, { params })),
           }
         : null;
@@ -99,24 +133,51 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
       if (entry.kind === "tool") return toolRow(entry.id, t("ui.tools"), params);
       if (entry.kind === "workflow")
         return {
-          key: `w${entry.id}`, group: t("ui.workflows"), icon: FlowArrow, title: entry.title,
+          key: `w${entry.id}`,
+          group: t("ui.workflows"),
+          icon: FlowArrow,
+          title: entry.title,
           run: () => (onPick ? onPick({ view: `workflow:${entry.id}` }) : go({ view: "workflow", id: entry.id })),
         };
       return {
-        key: `c${entry.id}`, group: t("ui.commands"), icon: Terminal, title: entry.title, keys: showCombo(rawKey(entry.id)),
+        key: `c${entry.id}`,
+        group: t("ui.commands"),
+        icon: Terminal,
+        title: entry.title,
+        keys: showCombo(rawKey(entry.id)),
         run: () => (onPick ? onPick({ view: `cmd:${entry.id}` }) : COMMANDS.find((c) => c.id === entry.id)?.run()),
       };
     };
     if (!q.trim()) {
       const first: Row[] = clip
         ? clip.paths.length || clip.image
-          ? [{
-              key: "clip", group: t("ui.clipboard"), icon: ClipboardText, title: t("ui.use_clipboard_files"),
-              detail: clip.image ? t("ui.an_image") : clip.paths.length === 1 ? clip.paths[0] : t("ui.n_files", { n: clip.paths.length }),
-              run: () => (clip.image ? (onPick ? onPick({ view: "cmd:paste_files" }) : void takeImage()) : onPick ? onPick({ paths: clip.paths }) : void receive(clip.paths)),
-            }]
+          ? [
+              {
+                key: "clip",
+                group: t("ui.clipboard"),
+                icon: ClipboardText,
+                title: t("ui.use_clipboard_files"),
+                detail: clip.image
+                  ? t("ui.an_image")
+                  : clip.paths.length === 1
+                    ? clip.paths[0]
+                    : t("ui.n_files", { n: clip.paths.length }),
+                run: () =>
+                  clip.image
+                    ? onPick
+                      ? onPick({ view: "cmd:paste_files" })
+                      : void takeImage()
+                    : onPick
+                      ? onPick({ paths: clip.paths })
+                      : void receive(clip.paths),
+              },
+            ]
           : clip.tools.slice(0, 3).map((d) => ({
-              key: `clip${d.tool}`, group: t("ui.clipboard"), icon: ClipboardText, title: toolName(d.tool), detail: clip.text.slice(0, 90),
+              key: `clip${d.tool}`,
+              group: t("ui.clipboard"),
+              icon: ClipboardText,
+              title: toolName(d.tool),
+              detail: clip.text.slice(0, 90),
               run: () => (onPick ? onPick({ tool: d.tool, clip: clip.text }) : openDetected(d, clip.text)),
             }))
         : [];
@@ -127,17 +188,35 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
         const r = toolRow(id, t("ui.recent"));
         if (r) first.push(r);
       }
-      return [...first, ...COMMANDS.filter((c) => !c.keyOnly).map((c) => entryRow({ entry: { id: c.id, kind: "command", title: t(`cmd.${c.id}`), fields: [] }, score: 0, params: {} }))].filter((r): r is Row => !!r);
+      return [
+        ...first,
+        ...COMMANDS.filter((c) => !c.keyOnly).map((c) =>
+          entryRow({ entry: { id: c.id, kind: "command", title: t(`cmd.${c.id}`), fields: [] }, score: 0, params: {} }),
+        ),
+      ].filter((r): r is Row => !!r);
     }
-    const answers = [...answer(q), ...made].map((a, i): Row => ({
-      key: `a${i}`, group: t("ui.answer"), icon: Equals, title: a.value, detail: a.label, answer: a,
-      run: () => void ipc.copyText(a.copy ?? a.value).then(() => toast(t("ui.copied_value", { value: a.copy ?? a.value }))),
-    }));
+    const answers = [...answer(q), ...made].map(
+      (a, i): Row => ({
+        key: `a${i}`,
+        group: t("ui.answer"),
+        icon: Equals,
+        title: a.value,
+        detail: a.label,
+        answer: a,
+        run: () =>
+          void ipc.copyText(a.copy ?? a.value).then(() => toast(t("ui.copied_value", { value: a.copy ?? a.value }))),
+      }),
+    );
     const boost = (id: string) => {
       const r = recents.indexOf(id);
       return (favorites.includes(id) ? 0.25 : 0) + (r >= 0 ? 0.2 / (r + 1) : 0);
     };
-    return [...answers, ...search(entries, q, boost).map(entryRow).filter((r): r is Row => !!r)];
+    return [
+      ...answers,
+      ...search(entries, q, boost)
+        .map(entryRow)
+        .filter((r): r is Row => !!r),
+    ];
   }, [q, entries, recents, favorites, clip, made]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new query starts from its best result
@@ -156,7 +235,11 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
     const jump = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[e.key];
     if (jump) {
       e.preventDefault();
-      setAt(Math.abs(jump) === 1 ? (active + jump + rows.length) % rows.length : Math.min(rows.length - 1, Math.max(0, active + jump)));
+      setAt(
+        Math.abs(jump) === 1
+          ? (active + jump + rows.length) % rows.length
+          : Math.min(rows.length - 1, Math.max(0, active + jump)),
+      );
     } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       e.stopPropagation();
@@ -173,7 +256,6 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
       <div className="palette-input">
         <MagnifyingGlass size={17} />
         <input
-          // biome-ignore lint/a11y/noAutofocus: the palette exists to type in
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -201,7 +283,11 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
               onClick={() => pick(r)}
               onKeyDown={undefined}
             >
-              {r.answer?.color ? <span className="answer-color" style={{ background: r.answer.color }} /> : <r.icon size={18} />}
+              {r.answer?.color ? (
+                <span className="answer-color" style={{ background: r.answer.color }} />
+              ) : (
+                <r.icon size={18} />
+              )}
               <span className={r.answer ? "mono answer-value ellipsis" : "palette-title"}>{r.title}</span>
               {r.chips?.map((c) => (
                 <span key={c} className="chip">

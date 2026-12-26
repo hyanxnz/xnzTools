@@ -56,10 +56,19 @@ export function addWorkdays(d: Date, n: number): Date {
 /** Minutes east of UTC in a zone at a moment. */
 export function offsetAt(zone: string, at: number): number {
   const f = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+    timeZone: zone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
   });
   const p = Object.fromEntries(f.formatToParts(at).map((x) => [x.type, Number(x.value)]));
-  return Math.round((Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!, p.second!) - Math.floor(at / 1000) * 1000) / 60_000);
+  return Math.round(
+    (Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!, p.second!) - Math.floor(at / 1000) * 1000) / 60_000,
+  );
 }
 /** Moment at which clocks in `zone` show `YYYY-MM-DDTHH:MM`. */
 export function momentIn(zone: string, local: string): number | null {

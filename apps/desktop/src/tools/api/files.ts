@@ -12,17 +12,38 @@ export type RenamePlace = "start" | "end" | "position";
 
 /** Applied in order, to the name without its extension (`extension` and `template` can change that too). */
 export type RenameRule =
-  | { type: "replace"; find: string; with?: string; regex?: boolean; case_sensitive?: boolean; /** Default true. */ all?: boolean }
+  | {
+      type: "replace";
+      find: string;
+      with?: string;
+      regex?: boolean;
+      case_sensitive?: boolean /** Default true. */;
+      all?: boolean;
+    }
   /** `text` may hold tokens. `at` counts characters from 0 and is for `position`. Default place: end. */
   | { type: "insert"; text: string; place?: RenamePlace; at?: number }
   | { type: "remove"; from?: number; count: number; from_end?: boolean }
   | { type: "case"; mode: "lower" | "upper" | "title" | "sentence" }
   /** Defaults: start 1, step 1, no padding, at the end, separator "-". */
-  | { type: "number"; start?: number; step?: number; padding?: number; place?: RenamePlace; at?: number; separator?: string; per_folder?: boolean }
+  | {
+      type: "number";
+      start?: number;
+      step?: number;
+      padding?: number;
+      place?: RenamePlace;
+      at?: number;
+      separator?: string;
+      per_folder?: boolean;
+    }
   /** `format` uses YYYY YY MM DD HH mm ss. Defaults: modified, YYYY-MM-DD, at the end, separator "-". */
   | { type: "date"; of?: "modified" | "created"; format?: string; place?: RenamePlace; at?: number; separator?: string }
   | { type: "extension"; mode: "lower" | "upper" | "replace"; to?: string }
-  | { type: "cleanup"; /** Default true. */ trim?: boolean; spaces?: "keep" | "underscore" | "dash" | "remove"; remove_accents?: boolean }
+  | {
+      type: "cleanup" /** Default true. */;
+      trim?: boolean;
+      spaces?: "keep" | "underscore" | "dash" | "remove";
+      remove_accents?: boolean;
+    }
   /** Tokens: {name} {ext} {parent} {n} {n:3} {date} {date:YYYY-MM}. */
   | { type: "template"; pattern: string };
 
@@ -93,7 +114,8 @@ export interface DuplicateGroup {
   hash: string;
   files: { path: string; modified: number | null }[];
 }
-export type DuplicatesProgress = { phase: "scan"; files: number } | { phase: "probe" | "hash"; done: number; total: number };
+export type DuplicatesProgress =
+  { phase: "scan"; files: number } | { phase: "probe" | "hash"; done: number; total: number };
 
 /** `files.trash`: moves files or folders to the recycle bin. */
 export interface TrashArgs {
@@ -194,7 +216,8 @@ export interface CompareFoldersResult {
   /** Pairs that could not be read count as different and are listed here. */
   skipped: Skipped[];
 }
-export type CompareFoldersProgress = { phase: "scan"; files: number } | { phase: "compare"; done: number; total: number };
+export type CompareFoldersProgress =
+  { phase: "scan"; files: number } | { phase: "compare"; done: number; total: number };
 
 export type HashAlgorithm = "md5" | "sha1" | "sha256" | "sha512" | "blake3" | "crc32";
 

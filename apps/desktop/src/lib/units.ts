@@ -34,7 +34,13 @@ export const UNITS: Record<string, Unit[]> = {
   ],
   temperature: [
     u("c", { toBase: (v) => v + 273.15, fromBase: (v) => v - 273.15 }, "°C", "c", "celsius"),
-    u("f", { toBase: (v) => ((v - 32) * 5) / 9 + 273.15, fromBase: (v) => ((v - 273.15) * 9) / 5 + 32 }, "°F", "f", "fahrenheit"),
+    u(
+      "f",
+      { toBase: (v) => ((v - 32) * 5) / 9 + 273.15, fromBase: (v) => ((v - 273.15) * 9) / 5 + 32 },
+      "°F",
+      "f",
+      "fahrenheit",
+    ),
     u("k", 1, "K", "kelvin"),
   ],
   area: [
@@ -141,14 +147,18 @@ const find = (name: string): { dim: string; unit: Unit }[] => {
 };
 
 /** Understands `10 km em milhas`, `72f to c`, `5,5 pol cm`. */
-export function parseConversion(q: string): { value: number; from: Unit; to: Unit; result: number; dim: string } | null {
-  const m = /^\s*(-?[\d.,]+)\s*(.+?)\s+(?:em|para|pra|to|in|into|as|=|->)\s+(.+?)\s*$/i.exec(q) ??
+export function parseConversion(
+  q: string,
+): { value: number; from: Unit; to: Unit; result: number; dim: string } | null {
+  const m =
+    /^\s*(-?[\d.,]+)\s*(.+?)\s+(?:em|para|pra|to|in|into|as|=|->)\s+(.+?)\s*$/i.exec(q) ??
     /^\s*(-?[\d.,]+)\s*([^\s\d]+)\s+([^\s\d]+)\s*$/.exec(q);
   if (!m?.[1] || !m[2] || !m[3]) return null;
   const value = Number(m[1].replace(",", "."));
   if (!Number.isFinite(value)) return null;
   for (const a of find(m[2]))
     for (const b of find(m[3]))
-      if (a.dim === b.dim) return { value, from: a.unit, to: b.unit, result: convert(value, a.unit, b.unit), dim: a.dim };
+      if (a.dim === b.dim)
+        return { value, from: a.unit, to: b.unit, result: convert(value, a.unit, b.unit), dim: a.dim };
   return null;
 }

@@ -20,7 +20,9 @@ page.on("pageerror", (e) => errors.push(`pageerror ${e.message}`));
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(`${m.type()} ${m.text()}`));
 const invoke = (cmd, args) => page.evaluate(([c, a]) => window.__TAURI_INTERNALS__.invoke(c, a), [cmd, args]);
 const tools = {
-  page, pages, invoke,
+  page,
+  pages,
+  invoke,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   shot: async (name) => page.screenshot({ path: `${out}/${name}.png` }),
   /** Delivers files the way Explorer does: a second launch hands them to the running app. */

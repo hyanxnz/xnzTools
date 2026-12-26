@@ -1,7 +1,7 @@
 import { ArrowClockwise, ArrowCounterClockwise, Copy, FilePlus, Trash } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { call, pageUrl, toError } from "@/lib/ipc";
 import { errorText, t } from "@/lib/i18n";
+import { call, pageUrl, toError } from "@/lib/ipc";
 import { identity, movePages, type PlanItem, parsePlan, writePlan } from "@/lib/pageplan";
 import type { AppError, ToolSpec } from "@/lib/types";
 import { Button, Callout } from "@/ui";
@@ -55,10 +55,18 @@ function Pages({ file, params, onParams }: StageProps) {
     setPicked(new Set(pick));
   };
   const chosen = picked.size ? picked : null;
-  const turn = (by: number) => save(plan.map((p, i) => (chosen?.has(i) && p.page !== null ? { ...p, turn: (p.turn + by + 360) % 360 } : p)), picked);
+  const turn = (by: number) =>
+    save(
+      plan.map((p, i) => (chosen?.has(i) && p.page !== null ? { ...p, turn: (p.turn + by + 360) % 360 } : p)),
+      picked,
+    );
   const remove = () => chosen && picked.size < plan.length && save(plan.filter((_, i) => !picked.has(i)));
   const last = Math.max(-1, ...picked);
-  const insert = (items: PlanItem[]) => save([...plan.slice(0, last + 1), ...items, ...plan.slice(last + 1)], items.map((_, i) => last + 1 + i));
+  const insert = (items: PlanItem[]) =>
+    save(
+      [...plan.slice(0, last + 1), ...items, ...plan.slice(last + 1)],
+      items.map((_, i) => last + 1 + i),
+    );
   const click = (i: number, e: React.MouseEvent | React.KeyboardEvent) => {
     if (e.shiftKey) {
       const [a, b] = [Math.min(anchor.current, i), Math.max(anchor.current, i)];
@@ -80,7 +88,10 @@ function Pages({ file, params, onParams }: StageProps) {
       const first = Math.min(...picked);
       const to = e.key === "ArrowLeft" ? Math.max(0, first - 1) : Math.min(plan.length, last + 2);
       const next = movePages([...plan.keys()], picked, to);
-      save(next.map((i) => plan[i]!), next.flatMap((i, at) => (picked.has(i) ? [at] : [])));
+      save(
+        next.map((i) => plan[i]!),
+        next.flatMap((i, at) => (picked.has(i) ? [at] : [])),
+      );
     } else return;
     e.preventDefault();
     e.stopPropagation();
@@ -88,11 +99,15 @@ function Pages({ file, params, onParams }: StageProps) {
   const land = () => {
     if (drop !== null && chosen) {
       const order = movePages([...plan.keys()], picked, drop);
-      save(order.map((i) => plan[i]!), order.flatMap((i, at) => (picked.has(i) ? [at] : [])));
+      save(
+        order.map((i) => plan[i]!),
+        order.flatMap((i, at) => (picked.has(i) ? [at] : [])),
+      );
     }
     setDrop(null);
   };
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: shortcuts for the page buttons inside
     <div className="pages-view" onKeyDown={keys}>
       <div className="list-head">
         <Button small icon={<ArrowCounterClockwise size={14} />} disabled={!chosen} onClick={() => turn(-90)}>
@@ -101,7 +116,12 @@ function Pages({ file, params, onParams }: StageProps) {
         <Button small icon={<ArrowClockwise size={14} />} disabled={!chosen} onClick={() => turn(90)}>
           {k("turn_right")}
         </Button>
-        <Button small icon={<Copy size={14} />} disabled={!chosen} onClick={() => insert(plan.filter((_, i) => picked.has(i)))}>
+        <Button
+          small
+          icon={<Copy size={14} />}
+          disabled={!chosen}
+          onClick={() => insert(plan.filter((_, i) => picked.has(i)))}
+        >
           {t("ui.duplicate")}
         </Button>
         <Button small icon={<Trash size={14} />} disabled={!chosen || picked.size >= plan.length} onClick={remove}>
@@ -113,19 +133,31 @@ function Pages({ file, params, onParams }: StageProps) {
         <span className="grow" />
         <span className="dim">{chosen ? k("picked", { n: picked.size }) : k("n_pages", { n: plan.length })}</span>
         {text && (
-          <Button small variant="ghost" onClick={() => { onParams({ plan: "" }); setPicked(new Set()); }}>
+          <Button
+            small
+            variant="ghost"
+            onClick={() => {
+              onParams({ plan: "" });
+              setPicked(new Set());
+            }}
+          >
             {t("ui.reset")}
           </Button>
         )}
       </div>
-      <div className="mat pages scroll" role="listbox" aria-multiselectable aria-label={k("pages")} onDragLeave={(e) => e.currentTarget === e.target && setDrop(null)}>
+      <div
+        className="mat pages scroll"
+        role="listbox"
+        aria-multiselectable
+        aria-label={k("pages")}
+        onDragLeave={(e) => e.currentTarget === e.target && setDrop(null)}
+      >
         {plan.map((p, i) => {
           const size = p.page === null ? doc.pages[0] : doc.pages[p.page];
           const side = p.turn % 180 !== 0;
           const ratio = size ? size.width / size.height : 0.7;
           return (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: the same page can appear twice
               key={i}
               type="button"
               role="option"

@@ -1,8 +1,18 @@
 /** Arithmetic for the search box and calculators. A tiny recursive-descent parser; never `eval`. */
 
 const FUNCS: Record<string, (x: number) => number> = {
-  sqrt: Math.sqrt, raiz: Math.sqrt, abs: Math.abs, sin: Math.sin, sen: Math.sin, cos: Math.cos, tan: Math.tan,
-  ln: Math.log, log: Math.log10, round: Math.round, floor: Math.floor, ceil: Math.ceil,
+  sqrt: Math.sqrt,
+  raiz: Math.sqrt,
+  abs: Math.abs,
+  sin: Math.sin,
+  sen: Math.sin,
+  cos: Math.cos,
+  tan: Math.tan,
+  ln: Math.log,
+  log: Math.log10,
+  round: Math.round,
+  floor: Math.floor,
+  ceil: Math.ceil,
 };
 const CONSTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 
