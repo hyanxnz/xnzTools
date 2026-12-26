@@ -7,6 +7,7 @@ use std::sync::Arc;
 use xnz_core::{Arity, Engine, Env, EventSink, InputItem, JobEvent, JobId, JobRequest, Produces, Registry, Result, Workflow};
 
 struct Pending {
+    name: Option<String>,
     tool: String,
     inputs: Vec<PathBuf>,
     params: Map<String, Value>,
@@ -26,7 +27,7 @@ impl EventSink for Recorder {
             && summary.done + summary.failed > 0
         {
             // History is a convenience: failing to write it must not turn a good job into an error.
-            let _ = self.store.record(entry(p.tool, &p.inputs, p.params, summary));
+            let _ = self.store.record(entry(p.name, p.tool, &p.inputs, p.params, summary));
         }
         self.next.emit(event);
     }
@@ -51,6 +52,7 @@ impl App {
         // Looking at a file is not worth remembering.
         let keep = def.spec.produces != Produces::Report || def.spec.arity == Arity::Collect;
         let p = Pending {
+            name: None,
             tool: req.tool.clone(),
             inputs: paths(&req.inputs),
             params: storable(&self.engine.registry, &req.tool, &req.params),
@@ -59,7 +61,7 @@ impl App {
     }
 
     pub fn submit_workflow(&self, wf: Workflow, inputs: Vec<InputItem>) -> Result<JobId> {
-        let p = Pending { tool: wf.id.clone(), inputs: paths(&inputs), params: Map::new() };
+        let p = Pending { name: Some(wf.name.clone()), tool: wf.id.clone(), inputs: paths(&inputs), params: Map::new() };
         self.start(Some(p), || self.engine.submit_workflow(wf, inputs))
     }
 

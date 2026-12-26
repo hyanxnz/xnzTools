@@ -167,6 +167,9 @@
 }
 .mat-info {
   left: 28px;
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -206,6 +209,7 @@
 /* File list */
 .list-head {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 4px;
   flex: none;
@@ -545,5 +549,11 @@
   .pane + .pane {
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 860px) {
+  .bench:not(.no-panel) {
+    grid-template-columns: minmax(0, 1fr) 264px;
   }
 }

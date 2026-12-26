@@ -576,6 +576,8 @@ impl Engine {
         last: Option<(&Path, usize)>,
     ) -> Result<(Vec<PathBuf>, Option<Note>)> {
         let mut note = None;
+        // "Already small enough" says nothing useful about a file that other steps did change.
+        let telling = |n: &Note| steps.len() == 1 || !n.code.starts_with("already_");
         let mut keep = vec![];
         if steps.is_empty() {
             // Nothing to do per file before a collecting step: hand the originals over.
@@ -612,7 +614,7 @@ impl Engine {
                             self.ctx(job.cancel.clone(), Box::new(move |v| report((i as f32 + v) / total)), sub.clone(), name);
                         let out = guard(|| f(&ctx, file, params))?;
                         next.extend(if is_last && many { hoist(&sub, &dir, &out.outputs)? } else { out.outputs });
-                        note = out.note.or(note);
+                        note = out.note.filter(telling).or(note);
                     }
                 }
                 Runner::Collect(f) => {
@@ -624,7 +626,7 @@ impl Engine {
                     let ctx = self.ctx(job.cancel.clone(), Box::new(report), dir, name);
                     let out = guard(|| f(&ctx, &files, params))?;
                     next.extend(out.outputs);
-                    note = out.note.or(note);
+                    note = out.note.filter(telling).or(note);
                 }
                 Runner::Text(_) | Runner::Ui => return Err(Error::unsupported(def.spec.id)),
             }

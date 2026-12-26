@@ -320,7 +320,7 @@ export function FileBench({
           ) : (
             <OutputPicker value={output} onChange={(o) => patch({ output: o })} single={collect} />
           )}
-          {!sum && <span className="grow" />}
+          {(!sum || job?.undone) && <span className="grow" />}
           {running ? (
             <>
               <span className="num dim" aria-live="polite">

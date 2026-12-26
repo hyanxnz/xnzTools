@@ -49,17 +49,15 @@ export function summary(spec: ToolSpec, params: ParamValues): string {
   const visible = spec.params.filter((p) =>
     (p.when ?? []).every(([k, any]) => any.includes(params[k] ?? spec.params.find((x) => x.key === k)?.default ?? "")),
   );
-  const changed = visible.filter(
-    (p) =>
-      p.type !== "password" &&
-      params[p.key] !== undefined &&
-      params[p.key] !== p.default &&
-      params[p.key] !== "" &&
-      params[p.key] !== false,
+  const at = (p: Param) => params[p.key] ?? p.default;
+  const says = visible.filter(
+    (p) => p.type !== "password" && ![undefined, null, "", false, 0].includes(at(p) as never),
   );
-  const pick = changed.length ? changed : visible.filter((p) => p.type === "select").slice(0, 1);
+  const changed = says.filter((p) => at(p) !== p.default);
+  // Untouched options still say what the step does, so the main ones fill the remaining room.
+  const main = says.filter((p) => at(p) === p.default && !p.advanced && p.type !== "bool");
+  const pick = [...changed, ...main].slice(0, 3).sort((a, b) => spec.params.indexOf(a) - spec.params.indexOf(b));
   return pick
-    .slice(0, 3)
     .map((p) =>
       p.type === "bool" || p.type === "select" || p.type === "size"
         ? show(spec.id, p, params[p.key] ?? p.default)

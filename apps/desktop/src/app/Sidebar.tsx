@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { t, toolName } from "@/lib/i18n";
 import type { Category } from "@/lib/types";
 import { CATEGORY_ICON, iconOf } from "./icons";
+import { useSidebarOpen } from "./narrow";
 import { go, type Route, useApp } from "./store";
 
 export const CATEGORIES: Category[] = [
@@ -55,7 +56,7 @@ export function Sidebar() {
   const route = useApp((s) => s.route);
   const tools = useApp((s) => s.tools);
   const favorites = useApp((s) => s.favorites);
-  const open = useApp((s) => s.settings.sidebar);
+  const open = useSidebarOpen();
   const compact = !open;
   const counts = useMemo(() => {
     const m = new Map<Category, number>();

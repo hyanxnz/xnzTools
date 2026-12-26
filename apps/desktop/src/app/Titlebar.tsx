@@ -5,7 +5,8 @@ import mark from "@/assets/mark.svg";
 import { t } from "@/lib/i18n";
 import { IconButton } from "@/ui";
 import { jobProgress, useJobs } from "./jobs";
-import { go, goBack, goForward, updateSettings, useApp } from "./store";
+import { toggleSidebar } from "./narrow";
+import { go, goBack, goForward, useApp } from "./store";
 
 const win = getCurrentWindow();
 
@@ -42,7 +43,6 @@ function Activity() {
 export function Titlebar() {
   const past = useApp((s) => s.past.length);
   const future = useApp((s) => s.future.length);
-  const sidebar = useApp((s) => s.settings.sidebar);
   const [max, setMax] = useState(false);
   useEffect(() => {
     const sync = () => void win.isMaximized().then(setMax);
@@ -61,7 +61,7 @@ export function Titlebar() {
           label={t("ui.toggle_sidebar")}
           shortcut="Ctrl+B"
           icon={<SidebarSimple size={16} />}
-          onClick={() => updateSettings({ sidebar: !sidebar })}
+          onClick={toggleSidebar}
         />
         <IconButton
           small

@@ -6,9 +6,20 @@ import { ipc } from "@/lib/ipc";
 import type { HistoryEntry } from "@/lib/types";
 import { Button, IconButton, Progress } from "@/ui";
 import { openPath } from "@/workbench/FileTable";
-import { iconOf } from "./icons";
+import { FlowArrow, iconOf } from "./icons";
 import { type Job, jobProgress, undoJob, useJobs } from "./jobs";
-import { go, openTool, toast, toastError, useApp } from "./store";
+import { addWorkflowFiles, EMPTY_FLOW, go, openTool, toast, toastError, useApp } from "./store";
+
+async function openFlow(id: string, paths: string[]) {
+  try {
+    const files = await ipc.listFiles(paths, ["any"]);
+    useApp.setState((s) => ({ tool: { ...s.tool, workflow: EMPTY_FLOW } }));
+    addWorkflowFiles(files);
+    go({ view: "workflow", id });
+  } catch (e) {
+    toastError(e);
+  }
+}
 
 const fileName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 const jobName = (tool: string, title?: string) =>
@@ -19,7 +30,7 @@ const jobName = (tool: string, title?: string) =>
 
 function Running({ job }: { job: Job }) {
   const spec = useApp.getState().tools.get(job.tool);
-  const Glyph = iconOf(job.tool, spec?.category ?? "general");
+  const Glyph = spec ? iconOf(job.tool, spec.category) : FlowArrow;
   const p = jobProgress(job);
   return (
     <li className="log-row running">
@@ -42,13 +53,14 @@ function Running({ job }: { job: Job }) {
 
 function Past({ e, undo }: { e: HistoryEntry; undo?: () => void }) {
   const spec = useApp.getState().tools.get(e.tool);
-  const Glyph = iconOf(e.tool, spec?.category ?? "general");
+  const Glyph = spec ? iconOf(e.tool, spec.category) : FlowArrow;
+  const flow = useApp((s) => s.workflows.some((w) => w.id === e.tool));
   const saved = e.bytes_in && e.bytes_out ? e.bytes_out / e.bytes_in - 1 : 0;
   return (
     <li className="log-row">
       <Glyph size={18} />
       <span className="log-main">
-        <span className="tool-name">{jobName(e.tool)}</span>
+        <span className="tool-name">{jobName(e.tool, e.name)}</span>
         <span className="dim ellipsis">
           {e.files[0] ? fileName(e.files[0]) : ""}
           {e.count > 1 && ` ${t("ui.and_more", { n: e.count - 1 })}`}
@@ -70,12 +82,12 @@ function Past({ e, undo }: { e: HistoryEntry; undo?: () => void }) {
       </time>
       <span className="row" style={{ gap: 2 }}>
         {undo && <IconButton small label={t("ui.undo")} icon={<ArrowCounterClockwise size={14} />} onClick={undo} />}
-        {spec && (
+        {(spec || flow) && (
           <IconButton
             small
             label={t("ui.do_again")}
             icon={<Repeat size={14} />}
-            onClick={() => openTool(e.tool, { params: e.params, paths: e.files })}
+            onClick={() => (spec ? openTool(e.tool, { params: e.params, paths: e.files }) : openFlow(e.tool, e.files))}
           />
         )}
         <IconButton

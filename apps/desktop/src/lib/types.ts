@@ -192,6 +192,8 @@ export interface Settings {
 }
 
 export interface HistoryEntry {
+  /** Set for workflows, whose `tool` is the workflow id, empty when it was never saved. */
+  name?: string;
   tool: string;
   at: number;
   files: string[];

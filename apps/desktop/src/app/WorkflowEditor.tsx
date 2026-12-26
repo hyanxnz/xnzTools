@@ -460,7 +460,7 @@ export default function WorkflowEditor({ id }: { id: string }) {
             ) : (
               <OutputPicker value={flow.output} onChange={(output) => setFlow({ output })} />
             )}
-            <span className="grow" />
+            {(!sum || job?.undone) && <span className="grow" />}
             {running ? (
               <>
                 <span className="num dim" aria-live="polite">

@@ -76,6 +76,9 @@ pub struct Preset {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HistoryEntry {
+    /// Set for workflows, whose `tool` is the workflow id, empty when it was never saved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub tool: String,
     /// Milliseconds since the Unix epoch.
     pub at: u64,
@@ -306,9 +309,16 @@ pub fn storable(registry: &Registry, tool: &str, params: &Map<String, Value>) ->
     params.iter().filter(|(k, _)| !secret(k)).map(|(k, v)| (k.clone(), v.clone())).collect()
 }
 
-pub(crate) fn entry(tool: String, inputs: &[PathBuf], params: Map<String, Value>, sum: &JobSummary) -> HistoryEntry {
+pub(crate) fn entry(
+    name: Option<String>,
+    tool: String,
+    inputs: &[PathBuf],
+    params: Map<String, Value>,
+    sum: &JobSummary,
+) -> HistoryEntry {
     let output_dir = sum.outputs.first().and_then(|o| o.path.parent()).map(Path::to_path_buf);
     HistoryEntry {
+        name,
         tool,
         at: now_ms(),
         files: inputs.iter().take(HISTORY_FILES).cloned().collect(),

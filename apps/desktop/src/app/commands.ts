@@ -1,5 +1,6 @@
 import { getLang, t } from "@/lib/i18n";
 import { call, ipc } from "@/lib/ipc";
+import { toggleSidebar } from "./narrow";
 import {
   addFiles,
   addWorkflowFiles,
@@ -63,7 +64,7 @@ export const COMMANDS: Command[] = [
   { id: "settings", key: "Ctrl+,", run: () => go({ view: "settings" }) },
   { id: "back", key: "Alt+ArrowLeft", run: goBack, keyOnly: true },
   { id: "forward", key: "Alt+ArrowRight", run: goForward, keyOnly: true },
-  { id: "sidebar", key: "Ctrl+B", run: () => void updateSettings({ sidebar: !get().settings.sidebar }) },
+  { id: "sidebar", key: "Ctrl+B", run: toggleSidebar },
   {
     id: "pin",
     key: "Ctrl+D",

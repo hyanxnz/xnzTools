@@ -56,6 +56,8 @@ interface State {
   palette: boolean;
   dragging: boolean;
   /** Files waiting on the home screen for the user to pick what to do with them. */
+  /** The sidebar was opened by hand in a narrow window. */
+  peek: boolean;
   dropped: FileEntry[];
   benches: Record<string, Bench>;
   /** Free-form state of dedicated screens, so switching tools never loses work. */
@@ -76,6 +78,7 @@ export const useApp = create<State>(() => ({
   toasts: [],
   palette: false,
   dragging: false,
+  peek: false,
   dropped: [],
   benches: {},
   tool: {},
