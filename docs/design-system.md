@@ -26,7 +26,7 @@ Escala: 11 / 12 / **13** / 15 / 18 / 24 px. Pesos 400, 500, 650. Sem caixa-alta 
 
 ## Cor
 
-Definida em OKLCH em `src/ui/tokens.css`. Um teste (`tokens.test.ts`) calcula o contraste real de cada par texto/fundo nos dois temas e falha abaixo de 4,5:1.
+Definida em OKLCH em `src/ui/tokens.css`. Um teste (`src/lib/lib.test.ts`) calcula o contraste real de cada par texto/fundo nos dois temas e falha abaixo de 4,5:1.
 
 - Neutros quase puros, com um traço quente que evita que o laranja pareça colado por cima.
 - Sobre laranja, o texto é **escuro** (≈ 7:1). Branco sobre laranja não passa em contraste.

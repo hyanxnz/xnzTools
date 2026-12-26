@@ -16,7 +16,8 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 | Linha de comando `xnz` | testado e usado |
 | Exemplo das 100 imagens (redimensionar, limpar, WebP, menos de 1 MB, pasta) | usado: todas abaixo de 1 MB |
 | OCR de imagem e de PDF em português | usado: texto de amostra reconhecido sem erro |
-| Instalador, versão portátil | ver [qualidade.md](qualidade.md) |
+| Instalador, versão portátil, pacote da linha de comando | usados em ambiente isolado; ver [qualidade.md](qualidade.md) |
+| Nenhuma conexão ao abrir | conferido com `scripts/offline.ps1` |
 | CI e release no GitHub | escritos; nunca executados, porque o repositório não foi publicado |
 
 ## Só escrito: precisa de uma pessoa ou de autorização
@@ -31,6 +32,7 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 
 ## Problemas conhecidos
 
+- Memória em repouso (até 236 MB, alvo 220) e JavaScript inicial (211 kB, alvo 180) acima da meta.
 - `video.subtitles` ao extrair gera `.srt`, mas declara "mesmo tipo da entrada": não encadeia em fluxos.
 - Marca d'água e numeração de PDF aceitam só caracteres latinos.
 - RAR não é suportado (licença do descompactador).
@@ -41,12 +43,14 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 ## Próximas ações
 
 1. Itens de "Só escrito", com o mantenedor.
-2. Publicar: criar o repositório, conferir o CI, etiquetar `v0.1.0`, revisar o rascunho.
-3. Roadmap da 0.2: menu do Windows 11, remoção de fundo local, pasta monitorada.
+2. Decidir sobre certificado de assinatura (sem ele, o Windows avisa no primeiro uso).
+3. Publicar: criar o repositório, conferir o CI, etiquetar `v0.1.0`, revisar o rascunho.
+4. Roadmap da 0.2: menu do Windows 11, remoção de fundo local, pasta monitorada.
 
 ## Como verificar
 
 - Tudo que o CI roda: `.\scripts\check.ps1`
 - Artefatos em `artifacts\`: `.\scripts\release.ps1`
 - Desempenho: `.\scripts\measure.ps1`
+- Silêncio na rede: `.\scripts\offline.ps1`
 - Aplicativo real por script: `apps/desktop/tests/drive.mjs`
