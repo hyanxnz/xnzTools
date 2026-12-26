@@ -1,0 +1,21 @@
+{
+  "preset.image.compress.email": "For email (up to 1 MB)",
+  "preset.image.compress.tiny": "Very light (up to 200 kB)",
+  "preset.image.compress.web": "For websites (WebP)",
+  "preset.image.resize.full_hd": "Fit in Full HD",
+  "preset.image.resize.half": "Half the size",
+  "preset.image.resize.square_512": "512 px square",
+  "preset.pdf.from_images.a4_margin": "A4 sheet with margins",
+  "preset.pdf.to_images.print": "For printing (300 dpi)",
+  "suggest.big_image": "Over 1 MB: shrinks it to fit",
+  "suggest.big_video": "Over 20 MB, Discord's free limit",
+  "suggest.heavy_format": "Heavy format: PNG looks the same and is smaller",
+  "suggest.heic": "Apple format: becomes JPG that opens anywhere",
+  "suggest.lossless_audio": "Uncompressed: becomes MP3, much smaller",
+  "template.feed_photos": "4:5 photos for the feed",
+  "template.photos_to_pdf": "Photos into a light PDF",
+  "template.podcast": "Video into clean audio",
+  "template.private_photos": "Photos without location, zipped",
+  "template.report_pdf": "Report with numbered pages",
+  "template.web_images": "Images ready for the web"
+}

@@ -50,6 +50,10 @@ debug = "line-tables-only"
 opt-level = 2
 debug = false
 
+# Pixel loops are unusable without optimization.
+[profile.dev.package.xnz-image]
+opt-level = 3
+
 [profile.release]
 lto = "thin"
 codegen-units = 4

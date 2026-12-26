@@ -22,6 +22,9 @@ xnz-text.workspace = true
 xnz-system.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+parking_lot = "0.13"
+image.workspace = true
+walkdir = "3.1"
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -24,21 +24,22 @@ image.workspace = true
 fancy-regex = "0.22"
 serde_norway = "0.9"
 toml = { version = "0.9", features = ["preserve_order"] }
-quick-xml = "0.43"
 csv = "1.4"
 sqlformat = "0.5"
 similar = "3.3"
 comrak = { version = "1.4", default-features = false }
-uuid = { version = "1.30", features = ["v1", "v3", "v4", "v5", "v7"] }
+uuid = { version = "1.30", features = ["v7"] }
 ulid = "3.0"
 percent-encoding = "2.3"
 url = "2.5"
 html-escape = "0.3"
 jiff = "1.1"
-croner = "5.1"
+croner = { version = "5.1", default-features = false, features = ["std", "jiff"] }
 unicode-segmentation = "1.14"
 unicode-normalization = "0.1"
 unicode_names2 = "2"
+unicode-properties = "0.1"
+unicode-script = "0.5"
 deunicode = "1.6"
 heck = "0.5"
 blake3 = "1.8"
@@ -48,3 +49,15 @@ hmac = "0.13"
 crc32fast = "1.5"
 zxcvbn = "3.1"
 rxing = { version = "0.9", default-features = false, features = ["encoding_rs", "encoders", "decoders", "full_barcode_format_support", "multi_barcode_readers"] }
+jaq-core = "3.1"
+jaq-std = "3.0"
+jaq-json = "2.0"
+num-bigint = "0.4"
+natord = "1.0"
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "pkcs1v15"] }
+p256 = { version = "0.14", default-features = false, features = ["std", "ecdsa", "pem"] }
+p384 = { version = "0.14", default-features = false, features = ["std", "ecdsa", "pem"] }
+ed25519-dalek = { version = "3.0", default-features = false, features = ["pem"] }
+
+[dev-dependencies]
+tempfile.workspace = true

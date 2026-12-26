@@ -1,0 +1,21 @@
+{
+  "preset.image.compress.email": "Para e-mail (até 1 MB)",
+  "preset.image.compress.tiny": "Bem leve (até 200 kB)",
+  "preset.image.compress.web": "Para sites (WebP)",
+  "preset.image.resize.full_hd": "Caber em Full HD",
+  "preset.image.resize.half": "Metade do tamanho",
+  "preset.image.resize.square_512": "Quadrado de 512 px",
+  "preset.pdf.from_images.a4_margin": "Folha A4 com margem",
+  "preset.pdf.to_images.print": "Para impressão (300 dpi)",
+  "suggest.big_image": "Passa de 1 MB: reduz para caber",
+  "suggest.big_video": "Passa de 20 MB, o limite gratuito do Discord",
+  "suggest.heavy_format": "Formato pesado: em PNG fica igual e menor",
+  "suggest.heic": "Formato da Apple: vira JPG para abrir em qualquer lugar",
+  "suggest.lossless_audio": "Sem compressão: vira MP3, bem menor",
+  "template.feed_photos": "Fotos 4:5 para o feed",
+  "template.photos_to_pdf": "Fotos em um PDF leve",
+  "template.podcast": "Vídeo em áudio limpo",
+  "template.private_photos": "Fotos sem localização, em um ZIP",
+  "template.report_pdf": "Relatório com páginas numeradas",
+  "template.web_images": "Imagens prontas para site"
+}
