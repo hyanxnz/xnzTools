@@ -277,4 +277,18 @@ describe("search over the real catalogue", () => {
         .map((h) => h.entry.id),
     ).toContain(id),
   );
+  it("answers every keystroke well inside a frame", () => {
+    const sentence = "quero deixar minha foto menor que 1 mb para webp";
+    for (let i = 1; i <= sentence.length; i++) search(all["pt-BR"], sentence.slice(0, i));
+    const times: number[] = [];
+    for (let i = 1; i <= sentence.length; i++) {
+      const t = performance.now();
+      search(all["pt-BR"], sentence.slice(0, i));
+      times.push(performance.now() - t);
+    }
+    times.sort((a, b) => a - b);
+    if (process.env.SHOW) console.log(`median ${times[times.length >> 1]} ms, worst ${times.at(-1)} ms`);
+    // The goal is 5 ms; the limit here leaves room for a busy build machine.
+    expect(times[times.length >> 1]).toBeLessThan(10);
+  });
 });

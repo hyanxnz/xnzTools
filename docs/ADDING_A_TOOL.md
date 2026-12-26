@@ -61,7 +61,7 @@ cargo test -p xnz-image
 ## 4. Regenerate the catalog
 
 ```
-cargo run -p xnz-cli -- catalog --markdown > docs/catalogo.md
+cargo run -p xnz-cli -- --lang pt catalog --markdown > docs/catalogo.md
 ```
 
 Need a dedicated screen? Register with `.own_screen()` or `Registry::ui`, and add `apps/desktop/src/tools/<tool-id>.tsx`; see the existing ones for the pattern.

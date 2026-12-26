@@ -576,8 +576,8 @@ impl Engine {
         last: Option<(&Path, usize)>,
     ) -> Result<(Vec<PathBuf>, Option<Note>)> {
         let mut note = None;
-        // "Already small enough" says nothing useful about a file that other steps did change.
-        let telling = |n: &Note| steps.len() == 1 || !n.code.starts_with("already_");
+        // A step with nothing to do says nothing useful about a file that other steps did change.
+        let telling = |n: &Note| steps.len() == 1 || !(n.code.starts_with("already_") || n.code.starts_with("no_"));
         let mut keep = vec![];
         if steps.is_empty() {
             // Nothing to do per file before a collecting step: hand the originals over.
