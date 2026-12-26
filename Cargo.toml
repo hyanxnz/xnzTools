@@ -1,0 +1,57 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/desktop/src-tauri"]
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["hyanxnz"]
+license = "MIT"
+repository = "https://github.com/hyanxnz/xnzTools"
+publish = false
+
+[workspace.dependencies]
+xnz-core = { path = "crates/core" }
+xnz-image = { path = "crates/image" }
+xnz-media = { path = "crates/media" }
+xnz-pdf = { path = "crates/pdf" }
+xnz-files = { path = "crates/files" }
+xnz-text = { path = "crates/text" }
+xnz-system = { path = "crates/system" }
+xnz-engine = { path = "crates/engine" }
+
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+thiserror = "2.0.24"
+tempfile = "3.27"
+regex = "1.13"
+image = { version = "0.25.10", default-features = false, features = ["rayon", "bmp", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp"] }
+rayon = "1.12"
+base64 = "0.23"
+sha2 = "0.11"
+rand = "0.10"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+# Codecs are unusable at opt-level 0, so dependencies are always optimized; our own code stays debuggable.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+panic = "unwind" # a panic inside one file's decoder must not take the app down

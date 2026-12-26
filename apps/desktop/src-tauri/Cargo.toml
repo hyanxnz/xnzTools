@@ -1,0 +1,33 @@
+[package]
+name = "xnz-desktop"
+description = "xnzTools desktop application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "xnzTools"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[dependencies]
+xnz-core.workspace = true
+xnz-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2.9"
+tauri-plugin-global-shortcut = "2.4"
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-window-state = "2.5"
+tauri-plugin-clipboard-manager = "2.5"
+mimalloc = "3.7"

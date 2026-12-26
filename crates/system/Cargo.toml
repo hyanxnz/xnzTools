@@ -1,0 +1,37 @@
+[package]
+name = "xnz-system"
+description = "Network, system information and OS integration for xnzTools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+xnz-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+image.workspace = true
+sysinfo = "0.40"
+if-addrs = "0.16"
+hickory-resolver = "0.26"
+tokio = { version = "1.55", features = ["rt", "net", "time"] }
+ureq = "3.6"
+cpal = "0.18"
+hound = "3.5"
+fontdb = "0.24"
+zip = { version = "9.10", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+windows = { version = "0.101", features = [
+  "Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams",
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_NetworkManagement_IpHelper", "Win32_System_Com",
+  "Win32_System_IO", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }

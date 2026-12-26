@@ -1,0 +1,50 @@
+[package]
+name = "xnz-text"
+description = "Text, data and developer tools for xnzTools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+xnz-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+base64.workspace = true
+sha2.workspace = true
+rand.workspace = true
+image.workspace = true
+fancy-regex = "0.22"
+serde_norway = "0.9"
+toml = { version = "0.9", features = ["preserve_order"] }
+quick-xml = "0.43"
+csv = "1.4"
+sqlformat = "0.5"
+similar = "3.3"
+comrak = { version = "1.4", default-features = false }
+uuid = { version = "1.30", features = ["v1", "v3", "v4", "v5", "v7"] }
+ulid = "3.0"
+percent-encoding = "2.3"
+url = "2.5"
+html-escape = "0.3"
+jiff = "1.1"
+croner = "5.1"
+unicode-segmentation = "1.14"
+unicode-normalization = "0.1"
+unicode_names2 = "2"
+deunicode = "1.6"
+heck = "0.5"
+blake3 = "1.8"
+sha1 = "0.11"
+md-5 = "0.11"
+hmac = "0.13"
+crc32fast = "1.5"
+zxcvbn = "3.1"
+rxing = { version = "0.9", default-features = false, features = ["encoding_rs", "encoders", "decoders", "full_barcode_format_support", "multi_barcode_readers"] }

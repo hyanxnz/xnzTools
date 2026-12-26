@@ -1,0 +1,11 @@
+/target/
+/.toolchain/
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+/apps/desktop/src-tauri/gen/
+/artifacts/
+/tests/output/
+.claude/settings.local.json

@@ -1,0 +1,21 @@
+[package]
+name = "xnz-media"
+description = "Audio and video tools for xnzTools, driven by FFmpeg as a separate process"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+xnz-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

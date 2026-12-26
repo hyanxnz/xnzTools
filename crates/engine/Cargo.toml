@@ -1,0 +1,27 @@
+[package]
+name = "xnz-engine"
+description = "Assembles every xnzTools domain into one registry, with search, Smart Drop and workflows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+xnz-core.workspace = true
+xnz-image.workspace = true
+xnz-media.workspace = true
+xnz-pdf.workspace = true
+xnz-files.workspace = true
+xnz-text.workspace = true
+xnz-system.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
