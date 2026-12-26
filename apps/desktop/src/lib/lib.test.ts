@@ -1,3 +1,4 @@
+import { parseTime, showTime } from "./time";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { evaluate, tidy } from "./calc";
@@ -112,5 +113,16 @@ describe("search", () => {
     const t = performance.now();
     for (let i = 0; i < 20; i++) search(many, "comprimir foto para 1mb");
     expect((performance.now() - t) / 20).toBeLessThan(5);
+  });
+});
+
+describe("moments", () => {
+  it("reads what the engine reads", () => {
+    expect(["90", "1:30", "00:01:30.500", "1:30,5"].map(parseTime)).toEqual([90, 90, 90.5, 90.5]);
+    expect(["", "a", "1:", "-1", "1:2:3:4"].map(parseTime)).toEqual([null, null, null, null, null]);
+  });
+  it("writes the same moment back", () => {
+    expect([0, 5, 65.5, 3600, 3661.25, 59.999].map(showTime)).toEqual(["0:00", "0:05", "1:05.5", "1:00:00", "1:01:01.25", "1:00"]);
+    for (const s of [0.07, 12.34, 754.2, 9999.99]) expect(parseTime(showTime(s))).toBeCloseTo(s, 2);
   });
 });

@@ -70,13 +70,23 @@ export const ipc = {
 
 export const onJobEvents = (f: (events: JobEvent[]) => void) => listen<JobEvent[]>("job", (e) => f(e.payload));
 export const onOpenFiles = (f: (paths: string[]) => void) => listen<string[]>("open-files", (e) => f(e.payload));
-export const onNavigate = (f: (target: { tool?: string; params?: ParamValues; view?: string }) => void) =>
-  listen<{ tool?: string; params?: ParamValues; view?: string }>("navigate", (e) => f(e.payload));
+/** Where the launcher sends the main window. `clip` opens the tool with that text, as copied. */
+export interface Target {
+  tool?: string;
+  params?: ParamValues;
+  view?: string;
+  clip?: string;
+}
+export const onNavigate = (f: (target: Target) => void) => listen<Target>("navigate", (e) => f(e.payload));
 
 /** URLs served by the app's own protocol: only files the user opened, only rendered bytes. */
 const media = (kind: string, query: Record<string, string | number>) =>
   `${convertFileSrc(kind, "xnz")}?${new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)]))}`;
 export const thumbUrl = (path: string, size: number) => media("thumb", { path, size });
+/** A frame of a video, `at` seconds in. */
+export const frameUrl = (path: string, size: number, at: number) => media("frame", { path, size, at: at.toFixed(2) });
+/** The sound of a file as a white drawing on transparent. */
+export const waveUrl = (path: string, size: number) => media("wave", { path, size });
 export const fileUrl = (path: string) => media("file", { path });
 export const pageUrl = (path: string, page: number, size: number, password = "") =>
   media("page", { path, page, size, password });

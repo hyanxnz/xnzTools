@@ -283,7 +283,7 @@ export default function WorkflowEditor({ id }: { id: string }) {
                   )}
                 </span>
                 <span className="grow" />
-                <Button small icon={<Plus size={14} />} onClick={async () => addWorkflowFiles(await ipc.listFiles(await ipc.pickFiles([]), []))}>
+                <Button small icon={<Plus size={14} />} onClick={async () => addWorkflowFiles(await ipc.listFiles(await ipc.pickFiles([]), ["any"]))}>
                   {t("ui.choose_files")}
                 </Button>
                 <IconButton
@@ -292,7 +292,7 @@ export default function WorkflowEditor({ id }: { id: string }) {
                   icon={<FolderPlus size={15} />}
                   onClick={async () => {
                     const dir = await ipc.pickFolder();
-                    if (dir) addWorkflowFiles(await ipc.listFiles([dir], []));
+                    if (dir) addWorkflowFiles(await ipc.listFiles([dir], ["any"]));
                   }}
                 />
                 <IconButton small label={t("ui.clear_list")} icon={<Trash size={15} />} disabled={!files.length || running} onClick={() => setRun({ ...EMPTY_FLOW })} />

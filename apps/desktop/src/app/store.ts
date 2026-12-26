@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { ipc, toError } from "@/lib/ipc";
-import { errorText, type Lang, setLang, t } from "@/lib/i18n";
+import { errorText, getLang, type Lang, setLang, t } from "@/lib/i18n";
 import type {
   AppError, Bootstrap, Category, FileEntry, FileKind, OutputOptions, ParamValues, Preset, Settings, ToolSpec, Workflow,
 } from "@/lib/types";
@@ -150,7 +150,8 @@ export function toggleFavorite(id: string) {
   void ipc.setFavorites(favorites).catch(toastError);
 }
 
-export const defaults = (spec: ToolSpec): ParamValues => Object.fromEntries(spec.params.map((p) => [p.key, p.default]));
+/** Tools that write words (dates in full, made-up names) start in the language of the app. */
+export const defaults = (spec: ToolSpec): ParamValues => Object.fromEntries(spec.params.map((p) => [p.key, p.key === "locale" ? getLang() : p.default]));
 
 const freshBench = (spec: ToolSpec): Bench => ({
   files: [],
@@ -172,10 +173,11 @@ export const useBench = (id: string) => useApp((s) => s.benches[id]) ?? benchOf(
 
 /** State of a dedicated screen, kept while the app is open. */
 export function useToolState<T>(id: string, initial: T): [T, (patch: Partial<T> | ((s: T) => Partial<T>)) => void] {
-  const value = (useApp((s) => s.tool[id]) as T | undefined) ?? initial;
+  // A tool opened from the clipboard has only its text filled in.
+  const value = { ...initial, ...(useApp((s) => s.tool[id]) as Partial<T> | undefined) };
   const update = (patch: Partial<T> | ((s: T) => Partial<T>)) =>
     set((s) => {
-      const now = (s.tool[id] as T | undefined) ?? initial;
+      const now = { ...initial, ...(s.tool[id] as Partial<T> | undefined) };
       return { tool: { ...s.tool, [id]: { ...now, ...(typeof patch === "function" ? patch(now) : patch) } } };
     });
   return [value, update];
@@ -225,8 +227,9 @@ const ANY: FileKind[] = [];
 export async function receive(paths: string[]) {
   const { route, tools } = get();
   try {
+    // A workflow takes whatever is inside the folders.
+    if (route.view === "workflow") return addWorkflowFiles(await ipc.listFiles(paths, ["any"]));
     const files = await ipc.listFiles(paths, ANY);
-    if (route.view === "workflow" && files.length) return addWorkflowFiles(files);
     const spec = route.view === "tool" ? tools.get(route.id) : undefined;
     const takes = (k: FileKind) => spec?.accepts.some((a) => a === k || (a === "any" && k !== "folder"));
     // Tools that take folders want the folder itself, not what is inside.

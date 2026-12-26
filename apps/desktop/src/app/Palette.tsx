@@ -1,12 +1,12 @@
 import { ClipboardText, Copy, Equals, FlowArrow, type Icon, MagnifyingGlass, Terminal } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bytes } from "@/lib/format";
-import { ipc } from "@/lib/ipc";
+import { ipc, type Target } from "@/lib/ipc";
 import { getLang, has, loadLang, optionLabel, paramLabel, t, toolDesc, toolName, useLang } from "@/lib/i18n";
 import { type Entry, type Hit, search, words } from "@/lib/search";
 import type { ParamValues } from "@/lib/types";
 import { type Answer, answer, generate } from "./answers";
-import { openDetected, useClipboard } from "./clipboard";
+import { openDetected, takeImage, useClipboard } from "./clipboard";
 import { COMMANDS, rawKey, showCombo } from "./commands";
 import { iconOf } from "./icons";
 import { go, openTool, receive, toast, useApp } from "./store";
@@ -65,7 +65,7 @@ const chipsOf = (id: string, params: ParamValues) =>
  * Search, commands and quick answers. The same component fills the overlay in the main window and the
  * launcher window opened by the global shortcut; `onPick` lets the launcher hand the choice over.
  */
-export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (target: { tool?: string; params?: ParamValues; view?: string; paths?: string[] }) => void }) {
+export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (target: Target & { paths?: string[] }) => void }) {
   const entries = useEntries();
   const recents = useApp((s) => s.recents);
   const favorites = useApp((s) => s.favorites);
@@ -109,15 +109,15 @@ export function Palette({ onClose, onPick }: { onClose: () => void; onPick?: (ta
     };
     if (!q.trim()) {
       const first: Row[] = clip
-        ? clip.paths.length
+        ? clip.paths.length || clip.image
           ? [{
               key: "clip", group: t("ui.clipboard"), icon: ClipboardText, title: t("ui.use_clipboard_files"),
               detail: clip.image ? t("ui.an_image") : clip.paths.length === 1 ? clip.paths[0] : t("ui.n_files", { n: clip.paths.length }),
-              run: () => (onPick ? onPick({ paths: clip.paths }) : void receive(clip.paths)),
+              run: () => (clip.image ? (onPick ? onPick({ view: "cmd:paste_files" }) : void takeImage()) : onPick ? onPick({ paths: clip.paths }) : void receive(clip.paths)),
             }]
           : clip.tools.slice(0, 3).map((d) => ({
               key: `clip${d.tool}`, group: t("ui.clipboard"), icon: ClipboardText, title: toolName(d.tool), detail: clip.text.slice(0, 90),
-              run: () => (onPick ? onPick({ tool: d.tool, params: { ...d.params, ...(d.state(clip.text) as ParamValues) } }) : openDetected(d, clip.text)),
+              run: () => (onPick ? onPick({ tool: d.tool, clip: clip.text }) : openDetected(d, clip.text)),
             }))
         : [];
       const seen = new Set<string>();

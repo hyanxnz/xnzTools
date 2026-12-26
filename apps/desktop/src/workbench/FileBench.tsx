@@ -1,5 +1,5 @@
 import { ArrowCounterClockwise, FolderOpen, FolderPlus, Plus, SortAscending, Stop, Trash } from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { keyOf } from "@/app/commands";
 import { jobProgress, runJob, undoJob, useJob } from "@/app/jobs";
 import { addFiles, patchBench, toast, toastError, useBench } from "@/app/store";
@@ -202,7 +202,7 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
             <Stage key={spec.id} spec={spec} file={file} probe={probe} params={params} onParams={setParams} />
           )}
         </div>
-        <div className="bench-list">
+        <div className="bench-list" style={{ "--rows": files.length } as CSSProperties}>
           <div className="list-head">
             <span className="dim">
               {t("ui.n_files", { n: files.length })} <span className="faint num">{bytes(total)}</span>
@@ -276,7 +276,7 @@ export function FileBench({ spec, Stage = DefaultStage, wide }: { spec: ToolSpec
           ) : (
             <OutputPicker value={output} onChange={(o) => patch({ output: o })} single={collect} />
           )}
-          <span className="grow" />
+          {!sum && <span className="grow" />}
           {running ? (
             <>
               <span className="num dim" aria-live="polite">

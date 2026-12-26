@@ -6,9 +6,9 @@ import { t, toolDesc, toolName } from "@/lib/i18n";
 import type { FileKind, ParamValues, Suggestion, ToolSpec } from "@/lib/types";
 import { Button, IconButton } from "@/ui";
 import { Thumb } from "@/workbench/FileTable";
-import { openDetected, useClipboard } from "./clipboard";
+import { openDetected, takeImage, useClipboard } from "./clipboard";
 import { iconOf } from "./icons";
-import { openTool, receive, useApp } from "./store";
+import { openTool, receive, toastError, useApp } from "./store";
 import { ToolList } from "./ToolList";
 
 /** Plain-language starting points: the situation, not the tool's name. */
@@ -31,9 +31,9 @@ function Clipboard() {
     <section className="clip" aria-label={t("ui.clipboard")}>
       <ClipboardText size={16} />
       <span className="dim">{t("ui.in_clipboard")}</span>
-      <span className="mono ellipsis clip-text">{paths.length ? (image ? t("ui.an_image") : t("ui.n_files", { n: paths.length })) : text.slice(0, 120)}</span>
-      {paths.length ? (
-        <Button small onClick={() => receive(paths)}>
+      <span className="mono ellipsis clip-text">{image ? t("ui.an_image") : paths.length ? t("ui.n_files", { n: paths.length }) : text.slice(0, 120)}</span>
+      {paths.length || image ? (
+        <Button small onClick={() => (image ? takeImage() : receive(paths))}>
           {t("ui.use_it")}
         </Button>
       ) : (
@@ -60,12 +60,24 @@ function Dropped() {
     return [...m];
   }, [files]);
   const total = files.reduce((n, f) => n + f.size, 0);
-  const open = (tool: string, params?: ParamValues) => {
+  const open = async (tool: string, params?: ParamValues) => {
     const spec = tools.get(tool);
     if (!spec) return;
-    const fits = files.filter((f) => spec.accepts.some((a) => a === f.kind || (a === "any" && f.kind !== "folder")));
     useApp.setState({ dropped: [] });
-    void openTool(tool, { params, files: fits });
+    // Tools that work on text get the content of the file.
+    const text = files.find((f) => f.kind === "text");
+    if (!spec.accepts.length && text) {
+      try {
+        const content = await ipc.readText(text.path);
+        useApp.setState((s) => ({ tool: { ...s.tool, [tool]: { ...(s.tool[tool] as object), input: content, text: content } } }));
+      } catch (e) {
+        toastError(e);
+      }
+      return openTool(tool, { params });
+    }
+    const hasFolder = files.some((f) => f.kind === "folder");
+    if (hasFolder) return openTool(tool, { params, paths: files.map((f) => f.path) });
+    return openTool(tool, { params, files: files.filter((f) => spec.accepts.some((a) => a === f.kind || a === "any")) });
   };
   const [main, ...rest] = ideas;
   return (

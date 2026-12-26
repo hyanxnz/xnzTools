@@ -19,13 +19,14 @@ export async function pickIntoCurrent() {
   const paths = await ipc.pickFiles(spec ? spec.accepts.filter((k) => k !== "any" && k !== "folder") : []);
   if (!paths.length) return;
   if (spec?.accepts.length) await addFiles(spec.id, paths);
-  else if (route.view === "workflow") addWorkflowFiles(await ipc.listFiles(paths, []));
+  else if (route.view === "workflow") addWorkflowFiles(await ipc.listFiles(paths, ["any"]));
   else await receive(paths);
 }
 
 export interface Clip {
   files: string[];
   text?: string;
+  has_image: boolean;
   image_path?: string;
 }
 export async function pasteFiles() {

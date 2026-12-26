@@ -167,7 +167,7 @@ export function FileTable({ files, selected, onSelect, onRemove, onMove, job }: 
               <Thumb file={f} />
               <span className="file-name">
                 <span className="ellipsis">{f.name}</span>
-                <span className="ellipsis faint">{f.dir}</span>
+                <span className="ellipsis faint tail">{f.dir}</span>
               </span>
               <span className="num faint">{f.kind === "folder" ? "" : bytes(f.size)}</span>
               <span className="file-result">

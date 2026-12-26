@@ -2,9 +2,11 @@ import { CheckCircle, WarningCircle, X } from "@phosphor-icons/react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { Component, lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { t, toolName, useLang } from "@/lib/i18n";
+import { detectText } from "./detect";
 import { onNavigate, onOpenFiles } from "@/lib/ipc";
 import { Button, IconButton, TooltipLayer } from "@/ui";
 import { ActivityView } from "./ActivityView";
+import { openDetected } from "./clipboard";
 import { COMMANDS, listenKeys } from "./commands";
 import { Home } from "./Home";
 import { Palette } from "./Palette";
@@ -127,7 +129,9 @@ export function App() {
         }
       }),
       onOpenFiles((paths) => void receive(paths)),
-      onNavigate(({ tool, params, view }) => {
+      onNavigate(({ tool, params, view, clip }) => {
+        const found = clip === undefined ? undefined : detectText(clip).find((d) => d.tool === tool);
+        if (found) return openDetected(found, clip!);
         if (tool) return void openTool(tool, { params });
         if (view?.startsWith("workflow:")) return go({ view: "workflow", id: view.slice(9) });
         if (view?.startsWith("cmd:")) return COMMANDS.find((c) => c.id === view.slice(4))?.run();

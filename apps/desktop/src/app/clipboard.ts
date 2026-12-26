@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { call } from "@/lib/ipc";
 import type { Clip } from "./commands";
 import { type Detected, detectText } from "./detect";
-import { openTool, useApp } from "./store";
+import { openTool, receive, toastError, useApp } from "./store";
 
 export interface ClipOffer {
   paths: string[];
@@ -26,10 +26,21 @@ export function useClipboard(): ClipOffer | null {
   return useMemo(() => {
     if (!clip) return null;
     const text = clip.text?.trim() ?? "";
-    const paths = clip.files.length ? clip.files : clip.image_path && !text ? [clip.image_path] : [];
-    const tools = paths.length ? [] : detectText(text).filter((d) => known.has(d.tool));
-    return paths.length || tools.length ? { paths, text, tools, image: !clip.files.length && paths.length > 0 } : null;
+    const paths = clip.files;
+    const image = !paths.length && !text && clip.has_image;
+    const tools = paths.length || image ? [] : detectText(text).filter((d) => known.has(d.tool));
+    return paths.length || image || tools.length ? { paths, text, tools, image } : null;
   }, [clip, known]);
+}
+
+/** Copied pictures are only written to a temporary file when someone wants them. */
+export async function takeImage(): Promise<void> {
+  try {
+    const { image_path } = await call<Clip>("clipboard.read", { image: true });
+    if (image_path) await receive([image_path]);
+  } catch (e) {
+    toastError(e);
+  }
 }
 
 export function openDetected(d: Detected, text: string) {
