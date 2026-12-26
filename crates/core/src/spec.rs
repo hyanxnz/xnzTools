@@ -223,6 +223,8 @@ pub struct ToolSpec {
     pub live_preview: bool,
     /// Minimum number of inputs for `Collect` tools.
     pub min_inputs: usize,
+    /// Text tools only: `false` for generators, which show "generate again" instead of an input pane.
+    pub takes_input: bool,
 }
 
 impl ToolSpec {
@@ -242,6 +244,7 @@ impl ToolSpec {
             chainable: false,
             live_preview: false,
             min_inputs: 1,
+            takes_input: true,
         }
     }
     /// One result per input file. Chainable by default.
@@ -299,6 +302,11 @@ impl ToolSpec {
     }
     pub fn min_inputs(mut self, n: usize) -> Self {
         self.min_inputs = n;
+        self
+    }
+    /// Marks a text tool as a generator.
+    pub fn no_input(mut self) -> Self {
+        self.takes_input = false;
         self
     }
     pub fn accepts_kind(&self, k: FileKind) -> bool {
