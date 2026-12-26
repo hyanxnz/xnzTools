@@ -38,7 +38,12 @@
     "category": "Utility",
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper" },
-      "nsis": { "installMode": "currentUser", "languages": ["PortugueseBR", "English"], "displayLanguageSelector": false }
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["PortugueseBR", "English"],
+        "displayLanguageSelector": false,
+        "installerHooks": "installer.nsh"
+      }
     }
   }
 }

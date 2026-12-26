@@ -2,7 +2,7 @@
 
 ## Política de rede
 
-O aplicativo não faz nenhuma conexão por conta própria: sem telemetria, sem verificação de atualização, sem fontes ou scripts remotos. Conexões só ocorrem em:
+O aplicativo não faz nenhuma conexão por conta própria: sem telemetria, sem verificação de atualização, sem fontes ou scripts remotos. O WebView2, componente do Windows que desenha a interface, busca configurações da Microsoft ao abrir; por isso a janela roda com a rede cortada (`OFFLINE` em `src-tauri/src/shell.rs`) e as ferramentas de rede usam só o núcleo em Rust. `scripts/offline.ps1` comprova: abre o aplicativo e lista qualquer conexão externa dele e dos processos do navegador. Conexões só ocorrem em:
 
 | Ação do usuário | Destino |
 |---|---|

@@ -20,8 +20,17 @@ pub fn system_lang() -> String {
     sys_locale::get_locale().unwrap_or_else(|| "en".into())
 }
 
+/// WebView2 fetches Microsoft's own settings when it starts. The interface needs nothing from outside
+/// (network tools run in Rust), so its browser cannot find any other computer. The first list repeats
+/// what Tauri turns off by default, which setting arguments replaces.
+const OFFLINE: &str = concat!(
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection ",
+    "--disable-background-networking --disable-component-update --disable-domain-reliability --no-pings ",
+    "--no-proxy-server --host-resolver-rules=\"MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE *.localhost\""
+);
+
 fn window<'a>(app: &'a AppHandle, label: &str) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
-    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::default());
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::default()).additional_browser_args(OFFLINE);
     let env = &app.state::<State>().app.engine.env;
     // Installed, the browser engine keeps its cache in the usual local folder.
     if env.contained { builder.data_directory(env.data_dir.join("webview")) } else { builder }

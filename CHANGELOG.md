@@ -14,3 +14,5 @@ First version, not published yet.
 - Before/after comparison with live preview for images.
 - Explorer context menu and "Send to", tray, favorites, optional history, settings export and import.
 - `xnz` command line, installer and portable version.
+- The embedded browser runs with no network access, so opening the app contacts nobody.
+- Uninstalling also removes the Explorer entries and, when asked, the settings folder.

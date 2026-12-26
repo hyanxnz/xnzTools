@@ -1,5 +1,6 @@
 //! `integration.*`: entries in Explorer's classic context menu and in "Send to". Per user, without
-//! administrator rights, and removed completely when turned off.
+//! administrator rights, and removed completely when turned off or when the app is uninstalled
+//! (`installer.nsh` repeats the names and the command line used here).
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
