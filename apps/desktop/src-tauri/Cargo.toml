@@ -22,6 +22,8 @@ tauri-build = "2.8"
 [dependencies]
 xnz-core.workspace = true
 xnz-engine.workspace = true
+xnz-files.workspace = true
+xnz-system.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
@@ -29,5 +31,9 @@ tauri-plugin-dialog = "2.9"
 tauri-plugin-global-shortcut = "2.4"
 tauri-plugin-single-instance = "2.5"
 tauri-plugin-window-state = "2.5"
-tauri-plugin-clipboard-manager = "2.5"
 mimalloc = "3.7"
+parking_lot = "0.13"
+tempfile.workspace = true
+url = "2.5"
+sys-locale = "0.3"
+dark-light = "2.0"

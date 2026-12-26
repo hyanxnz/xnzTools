@@ -11,7 +11,33 @@
   },
   "app": {
     "windows": [],
-    "security": { "csp": "default-src 'self'" }
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: xnz: http://xnz.localhost",
+        "media-src": "'self' blob: xnz: http://xnz.localhost",
+        "font-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost xnz: http://xnz.localhost",
+        "frame-src": "'self'",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
+    }
   },
-  "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"] }
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "publisher": "hyanxnz",
+    "license": "MIT",
+    "shortDescription": "Offline toolbox for files, media, PDF, text and code",
+    "category": "Utility",
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "currentUser", "languages": ["PortugueseBR", "English"], "displayLanguageSelector": false }
+    }
+  }
 }
