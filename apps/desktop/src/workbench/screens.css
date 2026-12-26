@@ -24,6 +24,14 @@
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
 }
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .shares button {
+    height: 56px;
+  }
+}
 .split-controls {
   display: flex;
   flex-direction: column;
@@ -203,14 +211,13 @@
   justify-content: flex-end;
   min-width: 0;
   height: 84px;
-  padding: 8px;
+  padding: 8px 4px;
   border: 0;
   text-align: left;
   font-size: 12px;
 }
 .swatches .mono {
   font-size: 11px;
-  margin-inline: -5px;
   letter-spacing: -0.3px;
   overflow: hidden;
 }
@@ -659,9 +666,10 @@
 .shares {
   flex: none;
   display: flex;
-  height: 96px;
+  flex-wrap: wrap;
 }
 .shares button {
+  height: 96px;
   flex-basis: 72px;
   min-width: 72px;
   display: flex;

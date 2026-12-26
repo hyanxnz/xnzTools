@@ -25,6 +25,10 @@ fn main() {
     let window_state = xnz_core::Env::detect().data_dir.join("window.json").to_string_lossy().into_owned();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            // `xnzTools.exe --search` lets other launchers and macro keys open the quick search.
+            if args.iter().any(|a| a == "--search") {
+                return shell::toggle_launcher(app);
+            }
             app.state::<State>().inbox.push(app, paths_in(&args, &cwd));
             shell::show_main(app);
         }))

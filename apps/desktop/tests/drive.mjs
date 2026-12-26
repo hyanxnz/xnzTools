@@ -12,8 +12,12 @@ import { chromium } from "playwright-core";
 const [out, script] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.connectOverCDP(`http://127.0.0.1:${process.env.CDP_PORT ?? 9333}`);
-const pages = browser.contexts().flatMap((c) => c.pages());
-const page = pages.find((p) => !p.url().includes("launcher")) ?? pages[0];
+/** The page behind one of the app's windows: "main" or "launcher". */
+const windowPage = async (label) => {
+  for (const p of browser.contexts().flatMap((c) => c.pages()))
+    if ((await p.evaluate(() => window.__TAURI_INTERNALS__?.metadata.currentWindow.label)) === label) return p;
+};
+const page = await windowPage("main");
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(`pageerror ${e.message}`));
@@ -21,7 +25,7 @@ page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push
 const invoke = (cmd, args) => page.evaluate(([c, a]) => window.__TAURI_INTERNALS__.invoke(c, a), [cmd, args]);
 const tools = {
   page,
-  pages,
+  windowPage,
   invoke,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   shot: async (name) => page.screenshot({ path: `${out}/${name}.png` }),

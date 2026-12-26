@@ -557,3 +557,22 @@
     grid-template-columns: minmax(0, 1fr) 264px;
   }
 }
+.platform-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-strong);
+  font-size: 12px;
+}
+.platform-facts .num {
+  text-align: left;
+}
+.platform-facts .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

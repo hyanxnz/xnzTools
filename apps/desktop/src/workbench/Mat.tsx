@@ -166,45 +166,43 @@ export function MatPreview({ before, after, busy }: { before: Side | null; after
         onPointerDown={pan}
         onDoubleClick={() => setCam(cam ? null : { scale: 1, x: (view.w - W) / 2, y: (view.h - H) / 2 })}
       >
-        {main && view.w > 0 && (
-          <>
-            {lined && before && after ? (
-              <>
-                <img
-                  src={before.url}
-                  alt={t("ui.before")}
-                  style={{ ...style, imageRendering: pixelated }}
-                  draggable={false}
-                />
-                <img
-                  src={after.url}
-                  alt={t("ui.after")}
-                  style={{ ...style, clipPath: `inset(0 0 0 ${cut * 100}%)`, imageRendering: pixelated }}
-                  draggable={false}
-                />
-                <div
-                  className="blade"
-                  role="slider"
-                  tabIndex={0}
-                  aria-label={t("ui.compare_slider")}
-                  aria-valuenow={Math.round(cut * 100)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  style={{ transform: `translate(${x + cut * W * scale}px, 0)` }}
-                  onPointerDown={drag}
-                  onKeyDown={(e) => {
-                    const d = { ArrowLeft: -0.02, ArrowRight: 0.02 }[e.key];
-                    if (d) setCut((c) => Math.min(1, Math.max(0, c + d)));
-                  }}
-                />
-              </>
-            ) : (
-              shownSide && (
-                <img src={shownSide.url} alt="" style={{ ...style, imageRendering: pixelated }} draggable={false} />
-              )
-            )}
-          </>
-        )}
+        {main &&
+          view.w > 0 &&
+          (lined && before && after ? (
+            <>
+              <img
+                src={before.url}
+                alt={t("ui.before")}
+                style={{ ...style, imageRendering: pixelated }}
+                draggable={false}
+              />
+              <img
+                src={after.url}
+                alt={t("ui.after")}
+                style={{ ...style, clipPath: `inset(0 0 0 ${cut * 100}%)`, imageRendering: pixelated }}
+                draggable={false}
+              />
+              <div
+                className="blade"
+                role="slider"
+                tabIndex={0}
+                aria-label={t("ui.compare_slider")}
+                aria-valuenow={Math.round(cut * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                style={{ transform: `translate(${x + cut * W * scale}px, 0)` }}
+                onPointerDown={drag}
+                onKeyDown={(e) => {
+                  const d = { ArrowLeft: -0.02, ArrowRight: 0.02 }[e.key];
+                  if (d) setCut((c) => Math.min(1, Math.max(0, c + d)));
+                }}
+              />
+            </>
+          ) : (
+            shownSide && (
+              <img src={shownSide.url} alt="" style={{ ...style, imageRendering: pixelated }} draggable={false} />
+            )
+          ))}
       </div>
       <div className="mat-info num">
         {busy && <span className="spinner" role="status" aria-label={t("ui.working")} />}

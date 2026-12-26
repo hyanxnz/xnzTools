@@ -27,7 +27,9 @@ export function evaluate(input: string): number | null {
     .replace(/[×x](?=\s*[\d(])/g, "*")
     .replace(/÷/g, "/")
     .replace(/\*\*/g, "^")
-    .replace(/−/g, "-");
+    .replace(/−/g, "-")
+    // "15% of 200", in either language.
+    .replace(/%\s*(?:of|de|do|da)\s+(?=[\d(])/g, "%*");
   let i = 0;
   let depth = 0;
   const ws = () => {

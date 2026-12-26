@@ -1,0 +1,18 @@
+name: Bug / Problema
+description: Something fails or gives a wrong result. Algo falha ou dá um resultado errado.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: { label: Version / Versão, description: "Settings, at the bottom. Configurações, no fim da página.", placeholder: 0.1.0 }
+    validations: { required: true }
+  - type: input
+    id: tool
+    attributes: { label: Tool / Ferramenta }
+  - type: textarea
+    id: steps
+    attributes: { label: What you did, what happened, what you expected / O que você fez, o que aconteceu, o que esperava, description: "Don't attach private files. Não anexe arquivos pessoais." }
+    validations: { required: true }
+  - type: textarea
+    id: detail
+    attributes: { label: Error details / Detalhes do erro, render: text }

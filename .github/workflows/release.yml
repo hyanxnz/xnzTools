@@ -1,0 +1,33 @@
+name: Release
+# A tag builds everything and leaves a draft; a person reviews and publishes it.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: ilammy/setup-nasm@v1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+        working-directory: apps/desktop
+      - name: Tag matches the version
+        shell: pwsh
+        run: |
+          $v = (Get-Content apps/desktop/package.json -Raw | ConvertFrom-Json).version
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "tag $env:GITHUB_REF_NAME, version $v" }
+      - run: ./scripts/release.ps1
+        shell: pwsh
+      - run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts -File).FullName --draft --generate-notes --title "xnzTools $env:GITHUB_REF_NAME"
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}

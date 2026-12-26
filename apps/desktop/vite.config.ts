@@ -1,8 +1,18 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+/** Phosphor ships six weights of every icon in one module; the interface draws three of them. */
+const usedIconWeights: Plugin = {
+  name: "used-icon-weights",
+  apply: "build",
+  transform(code, id) {
+    if (!/@phosphor-icons.react.dist.defs/.test(id)) return;
+    return { code: code.replace(/^ {2}\[\n {4}"(?:duotone|light|thin)",\n[\s\S]*?\n {2}\],?\n/gm, ""), map: null };
+  },
+};
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), usedIconWeights],
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") } },
   clearScreen: false,
   server: {

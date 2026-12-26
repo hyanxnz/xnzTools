@@ -34,6 +34,7 @@ describe("calculator", () => {
 describe("units", () => {
   it.each([
     ["10 km em milhas", 6.21371192],
+    ["10 km in miles", 6.21371192],
     ["72 f to c", 22.2222222],
     ["5,5 pol para cm", 13.97],
     ["1 gib em mb", 1073.741824],
@@ -101,6 +102,11 @@ describe("color", () => {
       expect(contrast(get("accent-ink"), get("accent")), `${theme}: ink on accent`).toBeGreaterThanOrEqual(4.5);
     }
   });
+});
+
+it("takes a percentage of something, in both languages", () => {
+  expect(evaluate("15% of 200")).toBeCloseTo(30);
+  expect(evaluate("15% de (100 + 100)")).toBeCloseTo(30);
 });
 
 describe("search", () => {

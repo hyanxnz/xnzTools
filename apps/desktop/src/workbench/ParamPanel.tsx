@@ -6,6 +6,7 @@ import { ipc } from "@/lib/ipc";
 import type { AppError, ParamValues, Preset, ToolSpec } from "@/lib/types";
 import { Button, Dialog, Field, IconButton, Menu, type MenuItem } from "@/ui";
 import { ParamField, visible } from "./ParamField";
+import { PlatformFacts } from "./PlatformFacts";
 
 export const presetName = (p: Preset) => (p.builtin ? t(p.name) : p.name);
 
@@ -136,6 +137,12 @@ export function ParamFields({
   return (
     <>
       {shown.filter((p) => !p.advanced).map(field)}
+      {spec.id.endsWith(".platform") && (
+        <PlatformFacts
+          tool={spec.id}
+          platform={String(values.platform ?? spec.params.find((p) => p.key === "platform")?.default)}
+        />
+      )}
       {advanced.length > 0 && (
         <>
           <button type="button" className="disclosure" aria-expanded={open} onClick={() => setMore(!more)}>
