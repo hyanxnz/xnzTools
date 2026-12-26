@@ -1,14 +1,19 @@
 import { GlobeSimple, PushPin } from "@phosphor-icons/react";
-import { Suspense, useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { t, toolDesc, toolName } from "@/lib/i18n";
 import type { Category } from "@/lib/types";
 import { SCREENS } from "@/tools";
 import { IconButton } from "@/ui";
-import { FileBench } from "@/workbench/FileBench";
-import { TextBench } from "@/workbench/TextBench";
 import { keyOf } from "./commands";
 import { toggleFavorite, useApp } from "./store";
 import { ToolList } from "./ToolList";
+
+// The workbenches arrive right after the first screen, so opening the app doesn't wait for them.
+const loadFiles = () => import("@/workbench/FileBench");
+const loadText = () => import("@/workbench/TextBench");
+const FileBench = lazy(() => loadFiles().then((m) => ({ default: m.FileBench })));
+const TextBench = lazy(() => loadText().then((m) => ({ default: m.TextBench })));
+export const preloadBenches = () => requestIdleCallback(() => void Promise.all([loadFiles(), loadText()]));
 
 export function ToolView({ id }: { id: string }) {
   const spec = useApp((s) => s.tools.get(id));

@@ -9,6 +9,7 @@ import { App } from "@/app/App";
 import { startJobs } from "@/app/jobs";
 import { Launcher } from "@/app/Launcher";
 import { go, openTool, receive, start, updateSettings, useApp } from "@/app/store";
+import { preloadBenches } from "@/app/ToolView";
 import { ipc } from "@/lib/ipc";
 
 const root = createRoot(document.getElementById("root") as HTMLElement);
@@ -46,5 +47,6 @@ if (launcher) {
   await startJobs();
   root.render(<App />);
   show();
+  preloadBenches();
   if (boot.open.length) void receive(boot.open);
 }
