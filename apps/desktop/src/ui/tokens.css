@@ -1,0 +1,73 @@
+@font-face {
+  font-family: "Schibsted Grotesk Variable";
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "Schibsted Grotesk Variable";
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Commit Mono";
+  src: url("@fontsource/commit-mono/files/commit-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+}
+
+:root {
+  color-scheme: light;
+  --bg: oklch(0.945 0.002 75);
+  --surface: oklch(0.992 0.001 75);
+  --raised: oklch(1 0 0);
+  --well: oklch(0.966 0.002 75);
+  --line: oklch(0.885 0.003 75);
+  --line-strong: oklch(0.77 0.005 75);
+  --text: oklch(0.23 0.006 75);
+  --text-2: oklch(0.43 0.007 75);
+  --text-3: oklch(0.51 0.007 75);
+  --accent: oklch(0.735 0.182 50);
+  --accent-hover: oklch(0.77 0.175 53);
+  --accent-ink: oklch(0.2 0.035 50);
+  --accent-text: oklch(0.53 0.155 43);
+  --ok: oklch(0.5 0.115 155);
+  --warn: oklch(0.51 0.105 80);
+  --err: oklch(0.52 0.19 18);
+  --grid: oklch(0.23 0.006 75 / 0.055);
+  --grid-major: oklch(0.23 0.006 75 / 0.1);
+  --hover: oklch(0.23 0.006 75 / 0.055);
+  --press: oklch(0.23 0.006 75 / 0.1);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.08), 0 8px 28px oklch(0 0 0 / 0.16);
+
+  --font: "Schibsted Grotesk Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Commit Mono", "Cascadia Mono", Consolas, monospace;
+  --control: 30px;
+  --radius: 4px;
+  --radius-float: 8px;
+  --fast: 120ms;
+  --enter: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.193 0.003 75);
+  --surface: oklch(0.227 0.003 75);
+  --raised: oklch(0.268 0.004 75);
+  --well: oklch(0.176 0.003 75);
+  --line: oklch(0.305 0.004 75);
+  --line-strong: oklch(0.43 0.006 75);
+  --text: oklch(0.94 0.003 75);
+  --text-2: oklch(0.765 0.005 75);
+  --text-3: oklch(0.655 0.006 75);
+  --accent-text: oklch(0.79 0.148 55);
+  --ok: oklch(0.77 0.13 155);
+  --warn: oklch(0.83 0.125 92);
+  --err: oklch(0.72 0.165 15);
+  --grid: oklch(0.94 0.003 75 / 0.035);
+  --grid-major: oklch(0.94 0.003 75 / 0.075);
+  --hover: oklch(0.94 0.003 75 / 0.055);
+  --press: oklch(0.94 0.003 75 / 0.1);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 36px oklch(0 0 0 / 0.5);
+}
