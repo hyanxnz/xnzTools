@@ -55,15 +55,19 @@ fn join(ctx: &Ctx, inputs: &[PathBuf], _: &Params) -> Result<Outcome> {
     Ok(Outcome::file(out))
 }
 
-fn engine() -> (Arc<Engine>, Arc<Recorder>) {
+fn tools() -> Registry {
     use {Category::Text as C, FileKind::Text as T, Produces::Same as S};
     let mut r = Registry::default();
     r.each(ToolSpec::each("t.upper", C, &[T], S).suffix("-up").params(vec![Param::select("ext", &["txt", "md"], "txt")]), upper);
     r.each(ToolSpec::each("t.slow", C, &[T], S), slow);
     r.each(ToolSpec::each("t.split", C, &[T], S), split);
     r.collect(ToolSpec::collect("t.join", C, &[T], S).suffix("-joined"), join);
+    r
+}
+
+fn engine() -> (Arc<Engine>, Arc<Recorder>) {
     let rec = Arc::new(Recorder::default());
-    (Engine::new(r, Env::at(std::env::temp_dir()), rec.clone()), rec)
+    (Engine::new(tools(), Env::at(std::env::temp_dir()), rec.clone()), rec)
 }
 
 struct Dir(tempfile::TempDir);
@@ -179,6 +183,38 @@ fn cancel_is_prompt_and_clean() {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert_eq!(d.list().len(), 50, "no results and no staging left behind");
+}
+
+/// Lists the destination at the very moment the job says it is over.
+struct AtTheEnd(PathBuf, Mutex<Vec<String>>);
+impl EventSink for AtTheEnd {
+    fn emit(&self, event: &JobEvent) {
+        if matches!(event, JobEvent::Finished { .. }) {
+            let names = fs::read_dir(&self.0).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned());
+            self.1.lock().extend(names);
+        }
+    }
+}
+
+#[test]
+fn staging_is_gone_when_a_job_says_it_finished() {
+    let d = Dir::new();
+    let items = vec![d.file("in/a.txt", "um"), d.file("in/b.txt", "dois")];
+    let out = d.0.path().join("out");
+    let o = OutputOptions { dir: Some(out.clone()), ..Default::default() };
+    for run in 0..3 {
+        let _ = fs::remove_dir_all(&out);
+        let end = Arc::new(AtTheEnd(out.clone(), Default::default()));
+        let e = Engine::new(tools(), Env::at(std::env::temp_dir()), end.clone());
+        let sum = match run {
+            0 => e.run(&req("t.upper", items.clone(), json!({}), o.clone())),
+            1 => e.run_workflow(&wf(json!([{"tool": "t.upper"}]), o.clone()), &items),
+            _ => e.run_workflow(&wf(json!([{"tool": "t.upper"}, {"tool": "t.join"}]), o.clone()), &items),
+        };
+        assert_eq!(sum.unwrap().failed, 0);
+        let seen = end.1.lock();
+        assert!(!seen.is_empty() && seen.iter().all(|n| n.ends_with(".txt")), "run {run}: {seen:?}");
+    }
 }
 
 #[test]

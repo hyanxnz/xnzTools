@@ -356,6 +356,7 @@ impl Engine {
                 self.run_collect(&job, def, &params, &req.inputs, first)
             }),
         };
+        drop(commit); // Whoever hears "finished" must find no staging folder.
         Ok(self.close(id, summary))
     }
 
@@ -530,10 +531,11 @@ impl Engine {
                 self.deliver(&job, &stage, &dest, outcome, &item.path, suffix)
             })
         } else {
-            let scratch = tempfile::Builder::new().prefix("xnz-wf-").tempdir()?;
+            // Reported per file: returning here would leave the job open for ever.
+            let scratch = tempfile::Builder::new().prefix("xnz-wf-").tempdir().map_err(Error::from);
             let gathered: Mutex<Vec<(usize, Vec<PathBuf>)>> = Mutex::default();
             let mut sum = self.for_each(&job, inputs, cost, |index, item| {
-                let dir = scratch.path().join(index.to_string());
+                let dir = scratch.as_ref().map_err(Clone::clone)?.path().join(index.to_string());
                 std::fs::create_dir_all(&dir)?;
                 let progress = self.item_progress(id, index);
                 let (files, note) = self.chain(&job, per_file, vec![item.path.clone()], &*progress, Some((&dir, index)))?;
@@ -562,6 +564,7 @@ impl Engine {
             }
             sum
         };
+        drop(commit); // Whoever hears "finished" must find no staging folder.
         Ok(self.close(id, summary))
     }
 

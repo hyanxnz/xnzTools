@@ -245,7 +245,10 @@ pub fn waveform(env: &Env, path: &Path, width: u32, height: u32) -> Result<Vec<u
     let audio = info.of(StreamKind::Audio).next().ok_or_else(|| Error::new(ErrorCode::NothingToDo, "this file has no sound"))?;
     let (w, h) = (width.clamp(16, 4096), height.clamp(16, 1024));
     // 8 kHz is plenty for a drawing and makes long recordings several times faster.
-    let graph = format!("[0:{}]aresample=8000,aformat=channel_layouts=mono,showwavespic=s={w}x{h}:colors=white:scale=sqrt[v]", audio.index);
+    let graph = format!(
+        "[0:{}]aresample=8000,aformat=channel_layouts=mono,showwavespic=s={w}x{h}:colors=white:scale=sqrt[v]",
+        audio.index
+    );
     let cmd = Cmd::new().input(path).args(["-filter_complex", &graph, "-map", "[v]", "-frames:v", "1"]);
     let png = ff.capture(cmd.args(["-c:v", "png", "-f", "image2pipe", "pipe:1"]), 32 << 20)?;
     if png.is_empty() { Err(Error::corrupt("the sound could not be decoded")) } else { Ok(png) }

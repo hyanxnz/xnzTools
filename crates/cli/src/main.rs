@@ -518,9 +518,8 @@ fn wild(pattern: &str, name: &str) -> bool {
 
 /// UTF-8 or UTF-16, which is what Windows PowerShell pipes and saves.
 fn read_text(bytes: &[u8]) -> String {
-    let wide = |f: fn([u8; 2]) -> u16| {
-        String::from_utf16_lossy(&bytes[2..].chunks_exact(2).map(|c| f([c[0], c[1]])).collect::<Vec<_>>())
-    };
+    let wide =
+        |f: fn([u8; 2]) -> u16| String::from_utf16_lossy(&bytes[2..].as_chunks().0.iter().map(|c| f(*c)).collect::<Vec<_>>());
     match bytes {
         [0xff, 0xfe, ..] => wide(u16::from_le_bytes),
         [0xfe, 0xff, ..] => wide(u16::from_be_bytes),
