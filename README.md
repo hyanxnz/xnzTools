@@ -21,7 +21,7 @@ The full list is in the [catalog](docs/catalogo.md).
 
 ## Install
 
-> There is no published release yet. Until then, [build it](#build).
+Download it from [Releases](https://github.com/hyanxnz/xnzTools/releases).
 
 | File | For |
 |---|---|

@@ -21,7 +21,7 @@ A lista completa está no [catálogo](docs/catalogo.md).
 
 ## Instalar
 
-> Ainda não há versão publicada. Até lá, [compile](#compilar).
+Baixe em [Releases](https://github.com/hyanxnz/xnzTools/releases).
 
 | Arquivo | Para quem |
 |---|---|

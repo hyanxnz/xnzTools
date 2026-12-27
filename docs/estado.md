@@ -21,7 +21,7 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 | Instalador, versão portátil, pacote da linha de comando | usados; o instalador e a linha de comando também em um Windows 11 zerado (Área Restrita) |
 | Instalação do FFmpeg pelo aplicativo | usada em um Windows 11 zerado, da tela de aviso ao vídeo comprimido |
 | Nenhuma conexão ao abrir | conferido com `scripts/offline.ps1` |
-| CI no GitHub (repositório privado `hyanxnz/xnzTools`) | executado e aprovado |
+| CI no GitHub (`hyanxnz/xnzTools`) | executado e aprovado |
 
 ## Só escrito: precisa de uma pessoa ou de autorização
 
@@ -44,7 +44,7 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 
 1. Itens de "Só escrito", com o mantenedor.
 2. Decidir sobre certificado de assinatura (sem ele, o Windows avisa no primeiro uso).
-3. Publicar: o rascunho `v0.1.0` de 26/12/2026 saiu de `82ee44c`, antes da correção de memória. Os arquivos corretos foram compilados em 27/12/2026 a partir do commit "Name the bad file in the command line too", em `C:\xnz-build`, conferidos na Área Restrita e copiados para `artifacts\`. Falta trocar os do rascunho e mover a etiqueta para esse commit.
+3. Publicada: `v0.1.0` (pré-lançamento) saiu em 27/12/2026 do commit `7bfc8e3`, compilada em `C:\xnz-build`, conferida na Área Restrita e com os mesmos hashes de `artifacts\`. O envio da etiqueta dispara `release.yml`, que cria outro rascunho: cancele a execução quando os arquivos forem locais.
 4. Roadmap da 0.2: menu do Windows 11, remoção de fundo local, pasta monitorada.
 
 ## Como verificar
