@@ -40,7 +40,8 @@ pub fn register(r: &mut Registry) {
 
 fn sheet(ctx: &Ctx, inputs: &[PathBuf], p: &Params) -> Result<Outcome> {
     let sprite = p.str("mode") == "sprite";
-    let sizes = inputs.iter().map(|i| probe(i).map(|s| (s.width, s.height))).collect::<Result<Vec<_>>>()?;
+    let sizes =
+        inputs.iter().map(|i| probe(i).map(|s| (s.width, s.height)).map_err(|e| e.about(i))).collect::<Result<Vec<_>>>()?;
     let n = inputs.len() as u64;
     let columns = match p.u64("columns") {
         0 => (n as f64).sqrt().ceil() as u64,
@@ -77,7 +78,7 @@ fn sheet(ctx: &Ctx, inputs: &[PathBuf], p: &Params) -> Result<Outcome> {
         ctx.step(i, inputs.len() + 1)?;
         let (sw, sh) = sizes[i];
         let (iw, ih) = if sprite { (sw, sh) } else { resize::fit_dims(sw, sh, cell.min(sw), cell.min(sh)) };
-        let img = resize::exact(&small(input, iw.max(ih), "lanczos")?, iw, ih)?.into_rgba8();
+        let img = resize::exact(&small(input, iw.max(ih), "lanczos").map_err(|e| e.about(input))?, iw, ih)?.into_rgba8();
         let at = |slot: u64, len: u32| (gap + slot * (u64::from(len) + gap)) as i64;
         let (mut x, mut y) = (at(i as u64 % columns, cw), at(i as u64 / columns, ch));
         if !sprite {
@@ -138,7 +139,7 @@ fn animate(ctx: &Ctx, inputs: &[PathBuf], p: &Params) -> Result<Outcome> {
     for (i, input) in inputs.iter().enumerate() {
         ctx.step(i, inputs.len() + 1)?;
         // Pictures with other proportions are centered on transparency.
-        let img = small(input, w.max(h), "lanczos")?;
+        let img = small(input, w.max(h), "lanczos").map_err(|e| e.about(input))?;
         out.push(resize::contain(&img, w, h, [0; 4])?, p.u32("duration"))?;
     }
     let path = ctx.output(format.ext());

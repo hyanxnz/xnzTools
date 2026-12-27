@@ -267,3 +267,36 @@ fn small_animation_with_giant_frames() {
     }
     assert!(ran > 10, "only {ran} tools");
 }
+
+struct Total(Mutex<Vec<usize>>);
+
+impl EventSink for Total {
+    fn emit(&self, e: &JobEvent) {
+        if let JobEvent::Queued { total, .. } = e {
+            self.0.lock().unwrap().push(*total);
+        }
+    }
+}
+
+/// Joining files is one unit of work, and its error names the file that caused it.
+#[test]
+fn a_bad_file_among_good_ones_is_the_one_blamed() {
+    let t = tempfile::tempdir().unwrap();
+    let paths = ["1.png", "2.gif", "3.png"].map(|n| t.path().join(n));
+    let mut png = std::io::Cursor::new(vec![]);
+    image::RgbImage::new(8, 8).write_to(&mut png, image::ImageFormat::Png).unwrap();
+    for p in &paths {
+        std::fs::write(p, png.get_ref()).unwrap();
+    }
+    std::fs::write(&paths[1], liar("a.gif", 6000)).unwrap();
+    let sink = Arc::new(Total(Mutex::default()));
+    let engine = Engine::new(registry(), Env::at(t.path().join("data")), sink.clone());
+    for tool in ["pdf.from_images", "image.sheet", "image.animate"] {
+        let inputs = paths.iter().cloned().map(Into::into).collect();
+        let output = OutputOptions { dir: Some(t.path().join("out")), ..Default::default() };
+        let sum = engine.run(&JobRequest { tool: tool.into(), inputs, params: Map::new(), output }).unwrap();
+        assert_eq!((sum.done, sum.failed), (0, 1), "{tool}");
+        assert_eq!(sum.errors[0].1.file.as_ref(), Some(&paths[1]), "{tool}: {}", sum.errors[0].1);
+    }
+    assert_eq!(*sink.0.lock().unwrap(), [1, 1, 1]);
+}

@@ -33,7 +33,7 @@ fn join(ctx: &Ctx, inputs: &[PathBuf], p: &Params) -> Result<Outcome> {
     let ff = Ff::new(ctx)?;
     let mut clips = vec![];
     for path in inputs {
-        let named = |e: Error| Error { detail: format!("{}: {}", path.display(), e.detail), ..e };
+        let named = |e: Error| e.about(path);
         let info = ff.probe(path).map_err(named)?;
         info.need_audio().map_err(named)?;
         clips.push(info);

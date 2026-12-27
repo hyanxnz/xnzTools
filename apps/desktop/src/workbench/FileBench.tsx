@@ -6,6 +6,7 @@ import { addFiles, patchBench, toast, toastError, useBench } from "@/app/store";
 import { bytes, duration, percent } from "@/lib/format";
 import { errorText, t, toolName } from "@/lib/i18n";
 import { fileUrl, ipc, thumbUrl, toError } from "@/lib/ipc";
+import { itemOf } from "@/lib/items";
 import type { AppError, FileEntry, ParamValues, Preview, Probe, ToolSpec } from "@/lib/types";
 import { Button, Callout, IconButton, Menu } from "@/ui";
 import { FileTable, reveal } from "./FileTable";
@@ -199,8 +200,7 @@ export function FileBench({
     );
   if (!file) return <EmptyMat spec={spec} />;
 
-  const at = job?.index.get(file.path);
-  const item = at === undefined ? undefined : job?.items[at];
+  const item = itemOf(job, file.path);
   const sum = job?.summary;
   const label = collect || files.length === 1 ? verb(spec) : `${verb(spec)} ${t("ui.n_files", { n: files.length })}`;
   return (

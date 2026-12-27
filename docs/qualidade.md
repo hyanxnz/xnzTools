@@ -52,5 +52,6 @@ Esses testes rodaram dentro de um ambiente que isola o registro e as pastas do u
 - "Desfazer" não achava o original na Lixeira quando o arquivo era aberto por um caminho abreviado (`RUNNER~1`).
 - A prévia do vídeo ficava vazia logo após instalar o FFmpeg.
 - Uma imagem falsa que se dizia gigante (65535 × 65535) fazia "Imagens para PDF" e as ferramentas de animação pedirem 17 GB de memória, e o aplicativo fechava onde ela não coubesse. Achado pelo CI, por acaso; a etiqueta `v0.1.0` de 26/12/2026 (`82ee44c`) ainda tem esse defeito.
+- Ao juntar vários arquivos, o erro de um deles aparecia na linha do primeiro e os outros ficavam "Na fila". Achado ao usar o aplicativo instalado.
 
 Todos corrigidos. O segundo e o da prévia não têm teste automático; o da prévia foi conferido na Área Restrita.

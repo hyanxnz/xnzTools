@@ -21,6 +21,7 @@ import { toastError } from "@/app/store";
 import { bytes, percent } from "@/lib/format";
 import { errorText, t } from "@/lib/i18n";
 import { call, thumbUrl } from "@/lib/ipc";
+import { itemOf } from "@/lib/items";
 import type { FileEntry, FileKind } from "@/lib/types";
 import { IconButton, Progress } from "@/ui";
 
@@ -197,8 +198,7 @@ export function FileTable({
       <div style={{ height: rows.getTotalSize(), position: "relative" }}>
         {rows.getVirtualItems().map((v) => {
           const f = files[v.index]!;
-          const i = job?.index.get(f.path);
-          const item = i === undefined ? undefined : job?.items[i];
+          const item = itemOf(job, f.path);
           const out = item?.outputs[0]?.path;
           return (
             // biome-ignore lint/a11y/useKeyWithClickEvents: the list around it handles the keys

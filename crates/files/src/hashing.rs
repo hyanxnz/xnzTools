@@ -110,12 +110,7 @@ pub fn hash_file(path: &Path, algorithms: &[Algorithm], mut on: impl FnMut(u64) 
         }
         on(block.len() as u64)
     })
-    .map_err(|mut e: Error| {
-        if !e.is_cancelled() {
-            e.detail = format!("{}: {}", path.display(), e.detail);
-        }
-        e
-    })?;
+    .map_err(|e: Error| e.about(path))?;
     Ok((size, hashers.into_iter().map(Hasher::finish).collect()))
 }
 

@@ -45,6 +45,8 @@ export interface AppError {
   code: string;
   detail: string;
   param?: string;
+  /** File at fault, when a tool that takes several at once fails because of one. */
+  file?: string;
 }
 
 export interface InputItem {

@@ -54,24 +54,15 @@ pub fn register(r: &mut Registry) {
     );
 }
 
-/// Says which of several files a problem is about.
-fn about(path: &Path) -> impl Fn(Error) -> Error {
-    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    move |mut e| {
-        e.detail = format!("{name}: {}", e.detail);
-        e
-    }
-}
-
 fn merge(ctx: &Ctx, inputs: &[PathBuf], p: &Params) -> Result<Outcome> {
     let mut merged = Builder::default();
     let mut encrypted = false;
     for (i, path) in inputs.iter().enumerate() {
         ctx.step(i, inputs.len() + 1)?;
         let _memory = ctx.reserve(2 * std::fs::metadata(path)?.len());
-        let source = Source::new(Pdf::open(path, p.opt_str("password")).map_err(about(path))?);
+        let source = Source::new(Pdf::open(path, p.opt_str("password")).map_err(|e| e.about(path))?);
         let all: Vec<usize> = (0..source.pdf.pages.len()).collect();
-        let start = merged.append(&source, &all).map_err(about(path))?;
+        let start = merged.append(&source, &all).map_err(|e| e.about(path))?;
         merged.add_attachments(&source);
         if p.bool("bookmarks") {
             merged.bookmarks.push(Bookmark {

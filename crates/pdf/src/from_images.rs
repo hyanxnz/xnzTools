@@ -59,11 +59,7 @@ fn from_images(ctx: &Ctx, inputs: &[PathBuf], p: &Params) -> Result<Outcome> {
             .par_iter()
             .map(|path| {
                 ctx.check()?;
-                prepare(path, p).map_err(|mut e| {
-                    let name = path.file_name().unwrap_or_default().to_string_lossy();
-                    e.detail = format!("{name}: {}", e.detail);
-                    e
-                })
+                prepare(path, p).map_err(|e| e.about(path))
             })
             .collect::<Result<_>>()?;
         for picture in pictures.into_iter().flatten() {

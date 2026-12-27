@@ -346,12 +346,13 @@ impl Engine {
         let params = Params::resolve(&def.spec.params, &req.params)?;
         let commit = Committer::new(req.output.clone(), stage_tag(id));
         let job = Job { id, cancel: cancel.clone(), commit: &commit };
-        self.sink.emit(&JobEvent::Queued { job: id, tool: req.tool.clone(), total: req.inputs.len() });
+        // Files that are joined into one are one unit of work, reported on the first item.
+        let total = if def.spec.arity == Arity::Collect { 1 } else { req.inputs.len() };
+        self.sink.emit(&JobEvent::Queued { job: id, tool: req.tool.clone(), total });
         let summary = match def.spec.arity {
             Arity::Each => {
                 self.for_each(&job, &req.inputs, def.spec.cost, |index, item| self.run_each(&job, def, &params, index, item))
             }
-            // The whole set is one unit of work, reported on the first item.
             Arity::Collect => self.for_each(&job, &req.inputs[..1], def.spec.cost, |_, first| {
                 self.run_collect(&job, def, &params, &req.inputs, first)
             }),
@@ -387,7 +388,7 @@ impl Engine {
     ) -> Result<ItemResult> {
         let Runner::Collect(f) = def.runner else { unreachable!("checked on submit") };
         for i in items {
-            accept(&def.spec, &i.path)?;
+            accept(&def.spec, &i.path).map_err(|e| e.about(&i.path))?;
         }
         let paths: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
         let progress = self.item_progress(job.id, 0);
