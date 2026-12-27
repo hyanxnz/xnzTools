@@ -19,6 +19,10 @@ try {
     Push-Location apps\desktop
     try { Invoke-Native { npx tauri build } } finally { Pop-Location }
     Invoke-Native { cargo build --release -p xnz-cli }
+    foreach ($exe in 'xnzTools.exe', 'xnz.exe') {
+        $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$root\target\release\$exe"))
+        if ($text -match '(?i)(vcruntime|msvcp)140[_0-9]*\.dll') { throw "$exe needs $($Matches[0]), which a new Windows doesn't have" }
+    }
 
     foreach ($d in $out, $stage) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
     New-Item -ItemType Directory "$stage\portable", "$stage\cli", $out | Out-Null

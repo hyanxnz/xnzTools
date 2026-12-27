@@ -15,6 +15,6 @@ First version.
 - Presets with the limits of GitHub, Discord, WhatsApp and social networks, with source and date.
 - Before/after comparison with live preview for images.
 - Explorer context menu and "Send to", tray, favorites, optional history, settings export and import.
-- `xnz` command line, installer and portable version.
+- `xnz` command line, installer and portable version, none of which needs the Visual C++ runtime.
 - The embedded browser runs with no network access, so opening the app contacts nobody.
 - Uninstalling also removes the Explorer entries and, when asked, the settings folder.
