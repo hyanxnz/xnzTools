@@ -2,12 +2,58 @@
 //! files as plain bytes, succeed; it may not crash, hang, touch the input or leave debris behind.
 
 use serde_json::{Map, Value};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use xnz_core::*;
 use xnz_engine::registry;
+
+/// No honest input here needs this much at once. A computer with less memory than a lying header
+/// asks for would close the app, so the request itself is the failure, wherever the test runs.
+const HUGE: usize = 2 << 30;
+static ASKED_TOO_MUCH: AtomicBool = AtomicBool::new(false);
+static WHO: Mutex<Vec<String>> = Mutex::new(vec![]);
+
+struct Watch;
+
+#[global_allocator]
+static WATCH: Watch = Watch;
+
+impl Watch {
+    fn note(size: usize) {
+        thread_local!(static BUSY: Cell<bool> = const { Cell::new(false) });
+        if size < HUGE || BUSY.replace(true) {
+            return;
+        }
+        ASKED_TOO_MUCH.store(true, Ordering::SeqCst);
+        let trace = std::backtrace::Backtrace::force_capture().to_string();
+        WHO.lock().unwrap().push(format!("{size} bytes at once\n{trace}"));
+        BUSY.set(false);
+    }
+}
+
+// SAFETY: every call goes to the system allocator unchanged.
+unsafe impl GlobalAlloc for Watch {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        Self::note(l.size());
+        unsafe { System.alloc(l) }
+    }
+    unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+        Self::note(l.size());
+        unsafe { System.alloc_zeroed(l) }
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, size: usize) -> *mut u8 {
+        Self::note(size);
+        unsafe { System.realloc(p, l, size) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        unsafe { System.dealloc(p, l) }
+    }
+}
 
 const NAMES: [(FileKind, &[&str]); 8] = [
     (FileKind::Image, &["a.png", "b.jpg", "c.webp", "d.gif", "e.tiff", "f.bmp"]),
@@ -114,7 +160,8 @@ fn check(part: usize) {
         let before = snapshot(&dir);
         let start = Instant::now();
         let groups: Vec<Vec<PathBuf>> = if spec.arity == Arity::Collect {
-            files.chunks(2.max(spec.min_inputs)).map(<[_]>::to_vec).collect()
+            // Alone when possible: next to another bad file, which one is read first is a matter of luck.
+            files.chunks(1.max(spec.min_inputs)).map(<[_]>::to_vec).collect()
         } else {
             vec![files]
         };
@@ -140,6 +187,10 @@ fn check(part: usize) {
         }
         if start.elapsed() > Duration::from_secs(25) {
             problems.push(format!("{} took {:?}", spec.id, start.elapsed()));
+        }
+        // The parts share the allocator, so the trace, not the tool being run, says who asked.
+        if ASKED_TOO_MUCH.swap(false, Ordering::SeqCst) {
+            problems.extend(WHO.lock().unwrap().drain(..));
         }
         if snapshot(&dir) != before {
             problems.push(format!("{} changed its input folder", spec.id));
@@ -169,4 +220,50 @@ fn lying_files_3() {
 #[test]
 fn lying_files_4() {
     check(3);
+}
+
+/// Without this, a watcher that sees nothing would look like a clean result.
+#[test]
+fn the_watcher_works() {
+    let watched = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "asks_for_too_much", "--ignored"])
+        .output()
+        .unwrap();
+    assert!(watched.status.success(), "{}", String::from_utf8_lossy(&watched.stdout));
+}
+
+/// Runs in a process of its own, where no other test can take the blame.
+#[test]
+#[ignore = "started by the_watcher_works"]
+fn asks_for_too_much() {
+    drop(std::hint::black_box(Vec::<u8>::with_capacity(HUGE)));
+    assert!(ASKED_TOO_MUCH.load(Ordering::SeqCst));
+}
+
+/// A tiny animation whose frames claim to be 65535 pixels wide and tall.
+#[test]
+fn small_animation_with_giant_frames() {
+    let t = tempfile::tempdir().unwrap();
+    let file = t.path().join("a.gif");
+    let mut gif = b"GIF89a\x0a\0\x0a\0\x80\0\0\0\0\0\xff\xff\xff".to_vec();
+    for _ in 0..2 {
+        gif.extend(b"\x21\xf9\x04\0\x0a\0\0\0\x2c\0\0\0\0\xff\xff\xff\xff\0\x02\x02\x44\x01\0");
+    }
+    gif.push(b';');
+    std::fs::write(&file, gif).unwrap();
+    let engine = Engine::new(registry(), Env::at(t.path().join("data")), Arc::new(()));
+    let mut ran = 0;
+    for def in engine.registry.tools().iter().filter(|d| matches!(d.runner, Runner::Each(_) | Runner::Collect(_))) {
+        let spec = &def.spec;
+        if !spec.accepts.contains(&FileKind::Image) || spec.requires.contains(&Component::Ffmpeg) {
+            continue;
+        }
+        let output = OutputOptions { dir: Some(t.path().join("out")), ..Default::default() };
+        let inputs = vec![file.clone().into(); 1.max(spec.min_inputs)];
+        let _ = engine.run(&JobRequest { tool: spec.id.into(), inputs, params: params(spec, t.path()), output });
+        ran += 1;
+        let who = std::mem::take(&mut *WHO.lock().unwrap());
+        assert!(who.is_empty(), "{}: {}", spec.id, who.join("\n"));
+    }
+    assert!(ran > 10, "only {ran} tools");
 }

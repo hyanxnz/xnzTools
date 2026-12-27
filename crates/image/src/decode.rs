@@ -125,10 +125,12 @@ fn native(src: &Source, format: image::ImageFormat) -> Result<Picture> {
     let mut limits = Limits::default();
     // 16-bit RGBA at the pixel limit would not fit; formats that deep are never that large in practice.
     limits.max_alloc = Some(MAX_PIXELS * 5);
-    reader.limits(limits);
+    reader.limits(limits.clone());
     let mut decoder = reader.into_decoder().map_err(image_error)?;
     let (w, h) = decoder.dimensions();
     check_size(w, h)?;
+    // `from_decoder` asks for the memory before the decoder looks at its limits.
+    limits.reserve(decoder.total_bytes()).map_err(image_error)?;
     let icc = decoder.icc_profile().unwrap_or_default();
     let exif = decoder.exif_metadata().unwrap_or_default();
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);

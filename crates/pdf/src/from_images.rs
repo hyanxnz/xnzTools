@@ -116,8 +116,10 @@ fn encode(data: &[u8], format: ImageFormat, p: &Params) -> Result<Picture> {
     let mut reader = ImageReader::with_format(Cursor::new(data), format);
     let mut limits = image::Limits::default();
     limits.max_alloc = Some(2 << 30);
-    reader.limits(limits);
+    reader.limits(limits.clone());
     let mut decoder = reader.into_decoder().map_err(image_error)?;
+    // `from_decoder` asks for the memory before the decoder looks at its limits.
+    limits.reserve(decoder.total_bytes()).map_err(image_error)?;
     let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     let icc = decoder.icc_profile().ok().flatten();
     let mut image = DynamicImage::from_decoder(decoder).map_err(image_error)?;

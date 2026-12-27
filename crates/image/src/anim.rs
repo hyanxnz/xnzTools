@@ -5,7 +5,7 @@ use crate::encode::webp_config;
 use crate::format::Format;
 use crate::quant;
 use image::codecs::{gif::GifDecoder, png::PngDecoder, webp::WebPDecoder};
-use image::{AnimationDecoder, Frames, RgbaImage};
+use image::{AnimationDecoder, Frames, ImageDecoder, Limits, RgbaImage};
 use std::io::Cursor;
 use xnz_core::{Error, Result};
 
@@ -30,7 +30,14 @@ impl Clip {
         check_size(w, h)?;
         let data = Cursor::new(src.bytes.clone());
         let frames = match src.format {
-            Format::Gif => GifDecoder::new(data).map_err(image_error)?.into_frames(),
+            Format::Gif => {
+                let mut decoder = GifDecoder::new(data).map_err(image_error)?;
+                // Each frame states its own size, which can be far larger than the canvas checked above.
+                let mut limits = Limits::default();
+                limits.max_alloc = Some(u64::from(w) * u64::from(h) * 12 + (256 << 20));
+                decoder.set_limits(limits).map_err(image_error)?;
+                decoder.into_frames()
+            }
             Format::WebP => WebPDecoder::new(data).map_err(image_error)?.into_frames(),
             Format::Png => PngDecoder::new(data).and_then(PngDecoder::apng).map_err(image_error)?.into_frames(),
             _ => return Ok(None),

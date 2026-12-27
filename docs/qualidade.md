@@ -25,7 +25,7 @@ Lotes reais: comprimir 100 fotos (228 MB) para menos de 1 MB cada levou 26 s na 
 
 `scripts/check.ps1` executa tudo: 516 testes em Rust (3 ignorados: um benchmark, um processo auxiliar e um que exige placa de vídeo e clipe longo) e 81 da interface, além de formato, análise estática, tipos, licenças e catálogo atualizado. Destaques:
 
-- `crates/engine/tests/hostile.rs`: ferramentas que processam arquivos, contra arquivos vazios, cortados e com cabeçalho mentiroso. Nenhuma pode cair, travar, alterar a entrada ou deixar restos.
+- `crates/engine/tests/hostile.rs`: ferramentas que processam arquivos, contra arquivos vazios, cortados e com cabeçalho mentiroso. Nenhuma pode cair, travar, alterar a entrada ou deixar restos. Cada arquivo é passado sozinho sempre que a ferramenta permite, e pedir 2 GB ou mais de uma vez conta como falha em qualquer computador.
 - `crates/engine/tests/history.rs`: senhas não chegam ao disco.
 - `crates/core/tests/engine.rs`: cancelamento, conflitos de nome, pânico em um item, limpeza antes do aviso de término.
 
@@ -51,5 +51,6 @@ Esses testes rodaram dentro de um ambiente que isola o registro e as pastas do u
 - A linha de comando não abria em um Windows sem o Visual C++.
 - "Desfazer" não achava o original na Lixeira quando o arquivo era aberto por um caminho abreviado (`RUNNER~1`).
 - A prévia do vídeo ficava vazia logo após instalar o FFmpeg.
+- Uma imagem falsa que se dizia gigante (65535 × 65535) fazia "Imagens para PDF" e as ferramentas de animação pedirem 17 GB de memória, e o aplicativo fechava onde ela não coubesse. Achado pelo CI, por acaso; a etiqueta `v0.1.0` de 26/12/2026 (`82ee44c`) ainda tem esse defeito.
 
-Todos corrigidos. O segundo e o último não têm teste automático; o último foi conferido na Área Restrita.
+Todos corrigidos. O segundo e o da prévia não têm teste automático; o da prévia foi conferido na Área Restrita.

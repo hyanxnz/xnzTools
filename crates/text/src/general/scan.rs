@@ -203,8 +203,10 @@ fn open(path: &std::path::Path) -> Result<DynamicImage> {
     let mut reader = ImageReader::open(path)?.with_guessed_format()?;
     let mut limits = Limits::default();
     (limits.max_image_width, limits.max_image_height, limits.max_alloc) = (Some(MAX_SIDE), Some(MAX_SIDE), Some(MAX_ALLOC));
-    reader.limits(limits);
+    reader.limits(limits.clone());
     let mut decoder = reader.into_decoder().map_err(explain)?;
+    // `from_decoder` asks for the memory before the decoder looks at its limits.
+    limits.reserve(decoder.total_bytes()).map_err(explain)?;
     let orientation = decoder.orientation().map_err(explain)?;
     let mut img = DynamicImage::from_decoder(decoder).map_err(explain)?;
     img.apply_orientation(orientation);
@@ -333,6 +335,20 @@ mod tests {
 
     fn qr(text: &str, size: u32) -> GrayImage {
         code("text.qr", json!({ "text": text }), size)
+    }
+
+    #[test]
+    fn a_header_that_lies_is_refused_before_asking_for_memory() {
+        let mut bmp = b"BM\0\0\0\0\0\0\0\0\x36\0\0\0\x28\0\0\0".to_vec();
+        for side in [MAX_SIDE, MAX_SIDE] {
+            bmp.extend(side.to_le_bytes());
+        }
+        bmp.extend(b"\x01\0\x20\0");
+        bmp.resize(200, 0);
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a.bmp");
+        std::fs::write(&file, bmp).unwrap();
+        assert_eq!(open(&file).unwrap_err().code, ErrorCode::TooLarge);
     }
 
     fn texts(img: &GrayImage) -> Vec<String> {

@@ -1,6 +1,6 @@
 //! `clipboard.*`: files and images, which a web view cannot reach on its own.
 
-use image::{DynamicImage, ImageFormat, RgbaImage};
+use image::{DynamicImage, ImageDecoder, ImageFormat, RgbaImage};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::io::Cursor;
@@ -161,6 +161,10 @@ fn decode_dib(dib: &[u8]) -> Result<RgbaImage> {
     file.extend(offset.to_le_bytes());
     file.extend(dib);
     let decoder = image::codecs::bmp::BmpDecoder::new(Cursor::new(file)).map_err(Error::corrupt)?;
+    // The size comes from whatever program filled the clipboard.
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(2 << 30);
+    limits.reserve(decoder.total_bytes()).map_err(Error::corrupt)?;
     let mut img = DynamicImage::from_decoder(decoder).map_err(Error::corrupt)?.into_rgba8();
     // Many programs leave the fourth byte at zero, which would read as fully transparent.
     if img.pixels().all(|p| p.0[3] == 0) {
@@ -413,6 +417,10 @@ mod tests {
         let mut huge = dib.clone();
         huge[4..12].copy_from_slice(&[0xff, 0xff, 0xff, 0x7f, 0xff, 0xff, 0xff, 0x7f]);
         assert!(decode_dib(&huge).is_err());
+        // Small enough for the format, far too large for the memory of most computers.
+        huge[4..12].copy_from_slice(&[0x40, 0x9c, 0, 0, 0x40, 0x9c, 0, 0]);
+        let e = decode_dib(&huge).unwrap_err();
+        assert!(e.detail.contains("limit"), "{e}");
     }
 
     #[test]
