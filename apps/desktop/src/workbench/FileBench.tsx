@@ -9,7 +9,7 @@ import { fileUrl, ipc, thumbUrl, toError } from "@/lib/ipc";
 import type { AppError, FileEntry, ParamValues, Preview, Probe, ToolSpec } from "@/lib/types";
 import { Button, Callout, IconButton, Menu } from "@/ui";
 import { FileTable, reveal } from "./FileTable";
-import { FfmpegPrompt, useRequirements } from "./ffmpeg";
+import { FfmpegPrompt, useFfmpegMissing, useRequirements } from "./ffmpeg";
 import { MatPreview, sideOf } from "./Mat";
 import { OutputPicker } from "./OutputBar";
 import { ParamFields, PresetMenu } from "./ParamPanel";
@@ -26,6 +26,8 @@ export function verb(spec: ToolSpec): string {
 
 export function useProbe(file?: FileEntry): Probe | undefined {
   const [probe, setProbe] = useState<{ path: string; data?: Probe }>();
+  const missing = useFfmpegMissing();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once FFmpeg is installed, videos have a size to show
   useEffect(() => {
     if (!file) return;
     let live = true;
@@ -36,7 +38,7 @@ export function useProbe(file?: FileEntry): Probe | undefined {
     return () => {
       live = false;
     };
-  }, [file]);
+  }, [file, missing]);
   return probe && probe.path === file?.path ? probe.data : undefined;
 }
 

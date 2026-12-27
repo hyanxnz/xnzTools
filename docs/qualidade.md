@@ -39,7 +39,7 @@ Lotes reais: comprimir 100 fotos (228 MB) para menos de 1 MB cada levou 26 s na 
 | Linha de comando | pacote extraído | comprime uma foto de verdade |
 | Silêncio na rede | `scripts/offline.ps1`, 30 s | nenhuma conexão externa |
 
-Esses testes rodaram dentro de um ambiente que isola o registro e as pastas do usuário. Falta repetir em um Windows comum e limpo.
+Esses testes rodaram dentro de um ambiente que isola o registro e as pastas do usuário. Instalar, abrir, baixar o FFmpeg, comprimir um vídeo e desinstalar (com e sem apagar os dados) foram repetidos na Área Restrita, um Windows 11 zerado, em 26 e 27/12/2026. O mantenedor confirmou em uso normal: menu do botão direito, "Enviar para", atalho global, gravação do microfone e do som do computador, e substituir o original seguido de desfazer. Falta o Windows 10.
 
 ## Defeitos encontrados nesta revisão
 
@@ -48,4 +48,8 @@ Esses testes rodaram dentro de um ambiente que isola o registro e as pastas do u
 - O WebView2 contatava a Microsoft ao abrir.
 - Desinstalar deixava o menu do botão direito e, mesmo quando pedido, as configurações.
 
-Todos corrigidos; o segundo não tem teste próprio.
+- A linha de comando não abria em um Windows sem o Visual C++.
+- "Desfazer" não achava o original na Lixeira quando o arquivo era aberto por um caminho abreviado (`RUNNER~1`).
+- A prévia do vídeo ficava vazia logo após instalar o FFmpeg.
+
+Todos corrigidos. O segundo e o último não têm teste automático; o último foi conferido na Área Restrita.

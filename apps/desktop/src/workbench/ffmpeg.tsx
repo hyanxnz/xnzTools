@@ -28,6 +28,9 @@ export const checkFfmpeg = () =>
     .then((s) => useFfmpeg.setState({ ready: s.installed }))
     .catch(() => useFfmpeg.setState({ ready: false }));
 
+/** Turns from true to false when FFmpeg arrives, the moment to look again at what needed it. */
+export const useFfmpegMissing = () => useFfmpeg((s) => s.ready === false);
+
 /** `null` while unknown, so the screen doesn't flash an install prompt. */
 export function useRequirements(spec: ToolSpec): boolean | null {
   const ready = useFfmpeg((s) => s.ready);

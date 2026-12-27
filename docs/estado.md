@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em 26/12/2026. Este é o ponto de retomada: leia antes de continuar.
+Atualizado em 27/12/2026. Este é o ponto de retomada: leia antes de continuar.
 
 Legenda: **testado** (testes automáticos passam), **usado** (também aberto e usado no aplicativo real), **só escrito** (compila, nunca exercitado de verdade), **pendente**.
 
@@ -18,17 +18,17 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 | Gravação do microfone e do som do computador; substituir o original e desfazer | usado pelo mantenedor em 26/12/2026 |
 | Exemplo das 100 imagens (redimensionar, limpar, WebP, menos de 1 MB, pasta) | usado: todas abaixo de 1 MB |
 | OCR de imagem e de PDF em português | usado: texto de amostra reconhecido sem erro |
-| Instalador, versão portátil, pacote da linha de comando | usados em ambiente isolado; ver [qualidade.md](qualidade.md) |
+| Instalador, versão portátil, pacote da linha de comando | usados; o instalador e a linha de comando também em um Windows 11 zerado (Área Restrita) |
+| Instalação do FFmpeg pelo aplicativo | usada em um Windows 11 zerado, da tela de aviso ao vídeo comprimido |
 | Nenhuma conexão ao abrir | conferido com `scripts/offline.ps1` |
-| CI e release no GitHub | escritos; nunca executados, porque o repositório não foi publicado |
+| CI no GitHub (repositório privado `hyanxnz/xnzTools`) | executado e aprovado |
 
 ## Só escrito: precisa de uma pessoa ou de autorização
 
 - **Sobrescrever** um arquivo que já existe na pasta de destino (o antigo vai para a Lixeira).
-- **Instalação do FFmpeg** pelo aplicativo (119 MB de download).
 - **Aceleração por GPU** Intel e AMD (só NVIDIA disponível aqui).
 - HEIC, AVIF, JPEG XL e RAW dependem dos codecs do Windows; a cobertura varia por computador.
-- Instalar em um computador limpo e no Windows 10.
+- Instalar no Windows 10.
 
 ## Problemas conhecidos
 
