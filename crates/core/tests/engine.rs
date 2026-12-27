@@ -299,7 +299,7 @@ fn replace_original_can_be_undone() {
     assert_eq!(e.undo(id).unwrap_err().code, ErrorCode::NothingToDo);
     #[cfg(windows)]
     {
-        let root = d.0.path().to_path_buf();
+        let root = PathBuf::from(d.0.path().canonicalize().unwrap().to_string_lossy().trim_start_matches(r"\\?\"));
         let mine: Vec<_> = trash::os_limited::list().unwrap().into_iter().filter(|t| t.original_parent == root).collect();
         trash::os_limited::purge_all(mine).unwrap();
     }

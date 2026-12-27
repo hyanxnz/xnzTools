@@ -130,8 +130,9 @@ impl Committer {
                 if !same_path(&target, source) && taken(&target) {
                     target = next_free(&target, taken);
                 }
+                let known_as = long_path(source);
                 to_trash(source)?;
-                done.trashed.push(source.into());
+                done.trashed.push(known_as);
             } else {
                 if same_path(&target, source) {
                     target = with_suffix(&target, suffix);
@@ -142,8 +143,9 @@ impl Committer {
                     match self.opts.conflict {
                         Conflict::Rename => target = next_free(&target, taken),
                         Conflict::Overwrite => {
+                            let known_as = long_path(&target);
                             to_trash(&target)?;
-                            done.trashed.push(target.clone());
+                            done.trashed.push(known_as);
                         }
                         Conflict::Skip => {
                             done.skipped = true;
@@ -177,6 +179,24 @@ pub fn to_trash(path: &Path) -> Result<()> {
     trash::delete(path).map_err(|e| {
         Error::new(ErrorCode::PermissionDenied, format!("could not move to the recycle bin: {}: {e}", path.display()))
     })
+}
+
+/// The recycle bin lists files by their full names, even those deleted through an abbreviated path such
+/// as `C:\Users\RUNNER~1`. Only works while the file exists; otherwise returns `path` as it came.
+#[cfg(windows)]
+fn long_path(path: &Path) -> PathBuf {
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    use windows::{Win32::Storage::FileSystem::GetLongPathNameW, core::PCWSTR};
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut buf = vec![0u16; 32_768]; // The longest path Windows allows.
+    // SAFETY: `wide` is NUL-terminated and both buffers outlive the call.
+    let n = unsafe { GetLongPathNameW(PCWSTR(wide.as_ptr()), Some(&mut buf)) } as usize;
+    if n == 0 || n >= buf.len() { path.into() } else { std::ffi::OsString::from_wide(&buf[..n]).into() }
+}
+
+#[cfg(not(windows))]
+fn long_path(path: &Path) -> PathBuf {
+    path.into()
 }
 
 fn with_suffix(p: &Path, suffix: &str) -> PathBuf {
