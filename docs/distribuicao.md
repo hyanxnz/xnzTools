@@ -22,4 +22,4 @@ Sem certificado, o SmartScreen avisa no primeiro uso. Caminhos para resolver, am
 1. `CHANGELOG.md` com a versão e a data.
 2. `scripts/check.ps1` sem falhas.
 3. `scripts/release.ps1`, instalar em máquina limpa, abrir, desinstalar.
-4. Tag `vX.Y.Z`; revisar o rascunho gerado e publicar.
+4. Tag `vX.Y.Z`; o GitHub compila e deixa um rascunho com o texto do `CHANGELOG.md`. Publicar só os arquivos compilados lá: os locais carregam o nome de usuário do Windows.
