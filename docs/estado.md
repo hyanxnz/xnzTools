@@ -22,10 +22,10 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 
 ## Só escrito: precisa de uma pessoa ou de autorização
 
-- **Menu do botão direito e "Enviar para"** no Explorador real. O código foi testado em uma chave de registro descartável; ligar em Configurações e conferir.
+- **"Enviar para"** no Explorador real. O menu do botão direito ("Abrir com o xnzTools") foi usado pelo mantenedor em 26/12/2026 e funciona.
 - **Lixeira** ao substituir um original ou sobrescrever.
 - **Instalação do FFmpeg** pelo aplicativo (119 MB de download).
-- **Gravação de áudio** pelo microfone e do som do computador.
+- **Gravação do som do computador.** A gravação de áudio foi usada pelo mantenedor em 26/12/2026 e funciona; falta confirmar se com microfone e com o som do computador.
 - **Aceleração por GPU** Intel e AMD (só NVIDIA disponível aqui).
 - HEIC, AVIF, JPEG XL e RAW dependem dos codecs do Windows; a cobertura varia por computador.
 - Instalar em um computador limpo e no Windows 10.
