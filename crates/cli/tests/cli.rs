@@ -161,3 +161,14 @@ fn every_tool_can_be_described() {
         "a tool without words"
     );
 }
+
+#[test]
+fn joining_names_the_bad_file_not_the_first() {
+    let t = tempfile::tempdir().unwrap();
+    let (good, bad) = (t.path().join("good.bmp"), t.path().join("bad.bmp"));
+    bmp(&good, 40, 30);
+    std::fs::write(&bad, b"BM nonsense").unwrap();
+    let run = xnz(t.path()).args(["run", "pdf.from_images"]).args([&good, &bad]).assert().failure();
+    let said = String::from_utf8(run.get_output().stderr.clone()).unwrap();
+    assert!(said.starts_with(bad.to_str().unwrap()), "{said}");
+}

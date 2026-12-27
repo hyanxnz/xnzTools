@@ -363,7 +363,8 @@ impl App {
             }
         }
         for (i, e) in &sum.errors {
-            let name = inputs.get(*i).map(|x| x.path.display().to_string()).unwrap_or_default();
+            let file = e.file.as_ref().or(inputs.get(*i).map(|x| &x.path));
+            let name = file.map(|p| p.display().to_string()).unwrap_or_default();
             eprintln!("{name}: {}", texts.explain(e));
         }
         if !out.quiet {
