@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/images/mark.svg" width="72" alt=""></p>
 <h1 align="center">xnzTools</h1>
 <p align="center">Mais de 150 ferramentas para arquivos, imagens, vídeo, áudio, PDF, texto e código. Em um só aplicativo para Windows, que funciona sem internet.</p>
+<h3 align="center"><a href="https://github.com/hyanxnz/xnzTools/releases/latest">⬇ Baixar para Windows</a></h3>
 <p align="center"><a href="README.md">English</a></p>
 
 ![Comprimindo fotos, com o original e o resultado lado a lado](docs/images/compress.pt-BR.png)
@@ -21,7 +22,7 @@ A lista completa está no [catálogo](docs/catalogo.md).
 
 ## Instalar
 
-Baixe em [Releases](https://github.com/hyanxnz/xnzTools/releases).
+Baixe na [versão mais recente](https://github.com/hyanxnz/xnzTools/releases/latest), em *Assets*.
 
 | Arquivo | Para quem |
 |---|---|

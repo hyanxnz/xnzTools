@@ -44,7 +44,7 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 
 1. Itens de "Só escrito", com o mantenedor.
 2. Decidir sobre certificado de assinatura (sem ele, o Windows avisa no primeiro uso).
-3. Publicada: `v0.1.0` (pré-lançamento) saiu em 27/12/2026 do commit `7bfc8e3`, compilada em `C:\xnz-build`, conferida na Área Restrita e com os mesmos hashes de `artifacts\`. O envio da etiqueta dispara `release.yml`, que cria outro rascunho: cancele a execução quando os arquivos forem locais.
+3. Publicada: `v0.1.0` saiu em 27/12/2026 do commit `7bfc8e3`, compilada em `C:\xnz-build`, conferida na Área Restrita e com os mesmos hashes de `artifacts\`. O envio da etiqueta dispara `release.yml`, que cria outro rascunho: cancele a execução quando os arquivos forem locais.
 4. Roadmap da 0.2: menu do Windows 11, remoção de fundo local, pasta monitorada.
 
 ## Como verificar

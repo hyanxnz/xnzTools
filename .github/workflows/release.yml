@@ -35,7 +35,7 @@ jobs:
           if (-not $m.Success) { throw "CHANGELOG.md has no section for $v" }
           $unsigned = "> The programs are not signed yet, so Windows may warn on the first run. Compare the hashes with SHA256SUMS.txt."
           "$($m.Groups[1].Value.Trim())`n`n$unsigned" | Out-File target/notes.md -Encoding utf8
-      - run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts -File).FullName --draft --prerelease --notes-file target/notes.md --title "xnzTools $env:GITHUB_REF_NAME"
+      - run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts -File).FullName --draft --notes-file target/notes.md --title "xnzTools $env:GITHUB_REF_NAME"
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

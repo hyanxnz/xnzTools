@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/images/mark.svg" width="72" alt=""></p>
 <h1 align="center">xnzTools</h1>
 <p align="center">150+ tools for files, images, video, audio, PDF, text and code. In one Windows app that works offline.</p>
+<h3 align="center"><a href="https://github.com/hyanxnz/xnzTools/releases/latest">⬇ Download for Windows</a></h3>
 <p align="center"><a href="README.pt-BR.md">Português</a></p>
 
 ![Compressing photos, with the original and the result side by side](docs/images/compress.png)
@@ -21,7 +22,7 @@ The full list is in the [catalog](docs/catalogo.md).
 
 ## Install
 
-Download it from [Releases](https://github.com/hyanxnz/xnzTools/releases).
+Download it from the [latest release](https://github.com/hyanxnz/xnzTools/releases/latest), under *Assets*.
 
 | File | For |
 |---|---|
