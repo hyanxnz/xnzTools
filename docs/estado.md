@@ -14,6 +14,7 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 | Lançador (`Alt+Shift+Space`, ou `xnzTools.exe --search`) | usado pela opção `--search`; o atalho em si não foi apertado de verdade |
 | Vários arquivos vindos do Explorador ao mesmo tempo | usado: 15 processos simultâneos viram uma única lista |
 | Linha de comando `xnz` | testado e usado |
+| Gravação do microfone e do som do computador; substituir o original e desfazer | usado pelo mantenedor em 26/12/2026 |
 | Exemplo das 100 imagens (redimensionar, limpar, WebP, menos de 1 MB, pasta) | usado: todas abaixo de 1 MB |
 | OCR de imagem e de PDF em português | usado: texto de amostra reconhecido sem erro |
 | Instalador, versão portátil, pacote da linha de comando | usados em ambiente isolado; ver [qualidade.md](qualidade.md) |
@@ -23,9 +24,8 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 ## Só escrito: precisa de uma pessoa ou de autorização
 
 - **"Enviar para"** no Explorador real. O menu do botão direito ("Abrir com o xnzTools") foi usado pelo mantenedor em 26/12/2026 e funciona.
-- **Lixeira** ao substituir um original ou sobrescrever.
+- **Sobrescrever** um arquivo que já existe na pasta de destino (o antigo vai para a Lixeira).
 - **Instalação do FFmpeg** pelo aplicativo (119 MB de download).
-- **Gravação do som do computador.** A gravação de áudio foi usada pelo mantenedor em 26/12/2026 e funciona; falta confirmar se com microfone e com o som do computador.
 - **Aceleração por GPU** Intel e AMD (só NVIDIA disponível aqui).
 - HEIC, AVIF, JPEG XL e RAW dependem dos codecs do Windows; a cobertura varia por computador.
 - Instalar em um computador limpo e no Windows 10.
