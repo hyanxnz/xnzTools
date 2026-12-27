@@ -11,7 +11,8 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 | Motor (`crates/core`), registro, histórico, presets, fluxos (`crates/engine`) | testado e usado |
 | 153 ferramentas em `crates/{image,media,pdf,files,text,system}` | testadas uma a uma; lista em [catalogo.md](catalogo.md) |
 | Interface, telas próprias, busca, Smart Drop, fluxos, atividade, configurações | usado; todas as 153 telas abertas em pt-BR e en, em 1180×760 e 720×500, sem erro |
-| Lançador (`Alt+Shift+Space`, ou `xnzTools.exe --search`) | usado pela opção `--search`; o atalho em si não foi apertado de verdade |
+| Lançador (`Alt+Shift+Space`, ou `xnzTools.exe --search`) | usado, inclusive o atalho (mantenedor, 26/12/2026) |
+| Menu do botão direito e "Enviar para" no Explorador | usado pelo mantenedor em 26/12/2026 |
 | Vários arquivos vindos do Explorador ao mesmo tempo | usado: 15 processos simultâneos viram uma única lista |
 | Linha de comando `xnz` | testado e usado |
 | Gravação do microfone e do som do computador; substituir o original e desfazer | usado pelo mantenedor em 26/12/2026 |
@@ -23,7 +24,6 @@ Legenda: **testado** (testes automáticos passam), **usado** (também aberto e u
 
 ## Só escrito: precisa de uma pessoa ou de autorização
 
-- **"Enviar para"** no Explorador real. O menu do botão direito ("Abrir com o xnzTools") foi usado pelo mantenedor em 26/12/2026 e funciona.
 - **Sobrescrever** um arquivo que já existe na pasta de destino (o antigo vai para a Lixeira).
 - **Instalação do FFmpeg** pelo aplicativo (119 MB de download).
 - **Aceleração por GPU** Intel e AMD (só NVIDIA disponível aqui).
